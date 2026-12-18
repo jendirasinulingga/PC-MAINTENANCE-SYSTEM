@@ -1,7 +1,9 @@
+
 /* =====================================================
    PC MAINTENANCE SYSTEM
    MANAJEMEN DATA KERUSAKAN
    Lab Komputer 1 dan Lab Komputer 2
+   VERSI PERBAIKAN
 ===================================================== */
 
 (() => {
@@ -18,6 +20,9 @@
     const $ = (selector, root = document) =>
         root.querySelector(selector);
 
+    const $$ = (selector, root = document) =>
+        Array.from(root.querySelectorAll(selector));
+
     const escapeHTML = value =>
         String(value ?? "").replace(/[&<>"']/g, char => ({
             "&": "&amp;",
@@ -32,7 +37,10 @@
     // =================================================
 
     function notify(message, type = "success") {
-        if (window.Notify && typeof window.Notify[type] === "function") {
+        if (
+            window.Notify &&
+            typeof window.Notify[type] === "function"
+        ) {
             window.Notify[type](message);
         } else {
             console.error(message);
@@ -45,7 +53,9 @@
 
     function readData(key) {
         try {
-            const data = JSON.parse(localStorage.getItem(key));
+            const raw = localStorage.getItem(key);
+            const data = raw ? JSON.parse(raw) : [];
+
             return Array.isArray(data) ? data : [];
         } catch (error) {
             console.error("Gagal membaca data:", error);
@@ -59,10 +69,19 @@
                 STORAGE.damages,
                 JSON.stringify(data)
             );
+
             return true;
         } catch (error) {
-            console.error("Gagal menyimpan laporan kerusakan:", error);
-            notify("Penyimpanan gagal. Periksa kapasitas browser.", "error");
+            console.error(
+                "Gagal menyimpan laporan kerusakan:",
+                error
+            );
+
+            notify(
+                "Penyimpanan gagal. Periksa kapasitas browser.",
+                "error"
+            );
+
             return false;
         }
     }
@@ -91,7 +110,9 @@
 
         const date = new Date(value + "T00:00:00");
 
-        if (Number.isNaN(date.getTime())) return value;
+        if (Number.isNaN(date.getTime())) {
+            return value;
+        }
 
         return date.toLocaleDateString("id-ID", {
             day: "2-digit",
@@ -152,13 +173,15 @@
     // =================================================
 
     function resetForm() {
-        $("#damageForm")?.reset();
+        const form = $("#damageForm");
+        if (form) form.reset();
 
         editingId = null;
 
         const title = $("#damageFormTitle");
         const submit = $("#damageSubmitBtn");
         const cancel = $("#damageCancelBtn");
+        const date = $("#damageDate");
 
         if (title) {
             title.innerHTML =
@@ -171,8 +194,7 @@
         }
 
         if (cancel) cancel.hidden = true;
-
-        $("#damageDate").value = today();
+        if (date) date.value = today();
 
         renderComputerOptions();
     }
@@ -180,22 +202,30 @@
     function handleSubmit(event) {
         event.preventDefault();
 
-        const computerId = $("#damageComputer").value;
+        const computerId = $("#damageComputer")?.value;
         const pc = getComputer(computerId);
 
         if (!pc) {
-            notify("Silakan pilih komputer terlebih dahulu.", "error");
+            notify(
+                "Silakan pilih komputer terlebih dahulu.",
+                "error"
+            );
             return;
         }
 
-        const date = $("#damageDate").value;
-        const category = $("#damageCategory").value;
-        const priority = $("#damagePriority").value;
-        const description = $("#damageDescription").value.trim();
-        const notes = $("#damageNotes").value.trim();
+        const date = $("#damageDate")?.value;
+        const category = $("#damageCategory")?.value;
+        const priority = $("#damagePriority")?.value;
+        const description =
+            $("#damageDescription")?.value.trim() || "";
+        const notes =
+            $("#damageNotes")?.value.trim() || "";
 
         if (!date || !category || !description) {
-            notify("Lengkapi seluruh data wajib.", "warning");
+            notify(
+                "Lengkapi seluruh data wajib.",
+                "warning"
+            );
             return;
         }
 
@@ -215,7 +245,8 @@
             description,
             notes,
             status: existing?.status || "Dilaporkan",
-            createdAt: existing?.createdAt || new Date().toISOString(),
+            createdAt:
+                existing?.createdAt || new Date().toISOString(),
             updatedAt: new Date().toISOString()
         };
 
@@ -244,29 +275,58 @@
     // =================================================
 
     function editDamage(id) {
-        const item = damages.find(row => row.id === id);
+        const item = damages.find(row =>
+            String(row.id) === String(id)
+        );
+
         if (!item) return;
 
         renderComputerOptions();
 
         editingId = item.id;
 
-        $("#damageComputer").value = item.computerId;
-        $("#damageDate").value = item.date || today();
-        $("#damageCategory").value = item.category;
-        $("#damagePriority").value = item.priority;
-        $("#damageDescription").value = item.description;
-        $("#damageNotes").value = item.notes || "";
+        if ($("#damageComputer")) {
+            $("#damageComputer").value = item.computerId;
+        }
 
-        $("#damageFormTitle").innerHTML =
-            '<i class="fa-solid fa-pen"></i> Edit Laporan Kerusakan';
+        if ($("#damageDate")) {
+            $("#damageDate").value = item.date || today();
+        }
 
-        $("#damageSubmitBtn").innerHTML =
-            '<i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan';
+        if ($("#damageCategory")) {
+            $("#damageCategory").value = item.category || "";
+        }
 
-        $("#damageCancelBtn").hidden = false;
+        if ($("#damagePriority")) {
+            $("#damagePriority").value = item.priority || "";
+        }
 
-        $("#damageForm").scrollIntoView({
+        if ($("#damageDescription")) {
+            $("#damageDescription").value =
+                item.description || "";
+        }
+
+        if ($("#damageNotes")) {
+            $("#damageNotes").value = item.notes || "";
+        }
+
+        const title = $("#damageFormTitle");
+        const submit = $("#damageSubmitBtn");
+        const cancel = $("#damageCancelBtn");
+
+        if (title) {
+            title.innerHTML =
+                '<i class="fa-solid fa-pen"></i> Edit Laporan Kerusakan';
+        }
+
+        if (submit) {
+            submit.innerHTML =
+                '<i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan';
+        }
+
+        if (cancel) cancel.hidden = false;
+
+        $("#damageForm")?.scrollIntoView({
             behavior: "smooth",
             block: "center"
         });
@@ -277,11 +337,17 @@
     // =================================================
 
     async function deleteDamage(id) {
-        const item = damages.find(row => row.id === id);
+        const item = damages.find(row =>
+            String(row.id) === String(id)
+        );
+
         if (!item) return;
 
         if (!window.Notify?.confirm) {
-            notify("Fitur konfirmasi belum tersedia.", "error");
+            notify(
+                "Fitur konfirmasi belum tersedia.",
+                "error"
+            );
             return;
         }
 
@@ -295,7 +361,9 @@
 
         if (!confirmed) return;
 
-        const updated = damages.filter(row => row.id !== id);
+        const updated = damages.filter(row =>
+            String(row.id) !== String(id)
+        );
 
         if (!saveDamages(updated)) return;
 
@@ -319,7 +387,7 @@
         if (!allowed.includes(status)) return;
 
         const updated = damages.map(item =>
-            item.id === id
+            String(item.id) === String(id)
                 ? {
                     ...item,
                     status,
@@ -333,7 +401,9 @@
         damages = updated;
         renderAll();
 
-        notify("Status penanganan berhasil diperbarui.");
+        notify(
+            "Status penanganan berhasil diperbarui."
+        );
     }
 
     // =================================================
@@ -350,17 +420,23 @@
 
         setText(
             "damageReported",
-            damages.filter(item => item.status === "Dilaporkan").length
+            damages.filter(item =>
+                item.status === "Dilaporkan"
+            ).length
         );
 
         setText(
             "damageHandling",
-            damages.filter(item => item.status === "Dalam Penanganan").length
+            damages.filter(item =>
+                item.status === "Dalam Penanganan"
+            ).length
         );
 
         setText(
             "damageCompleted",
-            damages.filter(item => item.status === "Selesai").length
+            damages.filter(item =>
+                item.status === "Selesai"
+            ).length
         );
     }
 
@@ -372,8 +448,11 @@
         const body = $("#damageTableBody");
         if (!body) return;
 
-        const labFilter = $("#damageLabFilter")?.value || "";
-        const statusFilter = $("#damageStatusFilter")?.value || "";
+        const labFilter =
+            $("#damageLabFilter")?.value || "";
+
+        const statusFilter =
+            $("#damageStatusFilter")?.value || "";
 
         const filtered = damages
             .filter(item =>
@@ -406,7 +485,9 @@
                 <td>${escapeHTML(item.category)}</td>
 
                 <td>
-                    <span class="damage-priority ${item.priority.toLowerCase()}">
+                    <span class="damage-priority ${escapeHTML(
+                        String(item.priority || "").toLowerCase()
+                    )}">
                         ${escapeHTML(item.priority)}
                     </span>
                 </td>
@@ -416,6 +497,7 @@
                         class="damage-status-select"
                         data-status-id="${escapeHTML(item.id)}"
                         aria-label="Status penanganan">
+
                         <option value="Dilaporkan"
                             ${item.status === "Dilaporkan" ? "selected" : ""}>
                             Dilaporkan
@@ -437,19 +519,22 @@
                     <div class="damage-actions">
                         <button type="button"
                             data-edit-damage="${escapeHTML(item.id)}"
-                            title="Edit">
+                            title="Edit"
+                            aria-label="Edit laporan">
                             <i class="fa-solid fa-pen"></i>
                         </button>
 
                         <button type="button"
                             data-detail-damage="${escapeHTML(item.id)}"
-                            title="Detail">
+                            title="Detail"
+                            aria-label="Lihat detail">
                             <i class="fa-solid fa-eye"></i>
                         </button>
 
                         <button type="button"
                             data-delete-damage="${escapeHTML(item.id)}"
-                            title="Hapus">
+                            title="Hapus"
+                            aria-label="Hapus laporan">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </div>
@@ -463,7 +548,10 @@
     // =================================================
 
     function showDetail(id) {
-        const item = damages.find(row => row.id === id);
+        const item = damages.find(row =>
+            String(row.id) === String(id)
+        );
+
         if (!item) return;
 
         let modal = $("#damageDetailModal");
@@ -481,27 +569,41 @@
                 <div class="damage-detail-header">
                     <div>
                         <h3>Detail Kerusakan</h3>
-                        <p>${escapeHTML(item.computerCode)} -
-                            ${escapeHTML(item.computerName)}</p>
+                        <p>
+                            ${escapeHTML(item.computerCode)} -
+                            ${escapeHTML(item.computerName)}
+                        </p>
                     </div>
 
-                    <button type="button" data-close-detail>
+                    <button type="button" data-close-detail
+                        aria-label="Tutup detail">
                         &times;
                     </button>
                 </div>
 
                 <div class="damage-detail-content">
-                    <p><strong>Laboratorium:</strong> ${escapeHTML(item.lab)}</p>
-                    <p><strong>Tanggal:</strong> ${escapeHTML(formatDate(item.date))}</p>
-                    <p><strong>Kategori:</strong> ${escapeHTML(item.category)}</p>
-                    <p><strong>Prioritas:</strong> ${escapeHTML(item.priority)}</p>
-                    <p><strong>Status:</strong> ${escapeHTML(item.status)}</p>
+                    <p><strong>Laboratorium:</strong>
+                        ${escapeHTML(item.lab)}</p>
+
+                    <p><strong>Tanggal:</strong>
+                        ${escapeHTML(formatDate(item.date))}</p>
+
+                    <p><strong>Kategori:</strong>
+                        ${escapeHTML(item.category)}</p>
+
+                    <p><strong>Prioritas:</strong>
+                        ${escapeHTML(item.priority)}</p>
+
+                    <p><strong>Status:</strong>
+                        ${escapeHTML(item.status)}</p>
 
                     <h4>Deskripsi Kerusakan</h4>
                     <p>${escapeHTML(item.description)}</p>
 
                     <h4>Catatan Teknisi</h4>
-                    <p>${escapeHTML(item.notes || "Tidak ada catatan.")}</p>
+                    <p>${escapeHTML(
+                        item.notes || "Tidak ada catatan."
+                    )}</p>
                 </div>
 
             </div>
@@ -509,9 +611,11 @@
 
         modal.classList.add("show");
 
-        $("[data-close-detail]", modal).onclick = () => {
+        const closeButton = $("[data-close-detail]", modal);
+
+        closeButton?.addEventListener("click", () => {
             modal.classList.remove("show");
-        };
+        });
 
         modal.onclick = event => {
             if (event.target === modal) {
@@ -847,36 +951,83 @@
     // =================================================
 
     function registerEvents() {
-        $("#damageForm")?.addEventListener("submit", handleSubmit);
+        $("#damageForm")?.addEventListener(
+            "submit",
+            handleSubmit
+        );
 
-        $("#damageCancelBtn")?.addEventListener("click", resetForm);
+        $("#damageCancelBtn")?.addEventListener(
+            "click",
+            resetForm
+        );
 
-        $("#damageLabFilter")?.addEventListener("change", renderTable);
-        $("#damageStatusFilter")?.addEventListener("change", renderTable);
+        $("#damageLabFilter")?.addEventListener(
+            "change",
+            renderTable
+        );
 
-        $("#damageTableBody")?.addEventListener("click", event => {
-            const edit = event.target.closest("[data-edit-damage]");
-            const detail = event.target.closest("[data-detail-damage]");
-            const remove = event.target.closest("[data-delete-damage]");
+        $("#damageStatusFilter")?.addEventListener(
+            "change",
+            renderTable
+        );
 
-            if (edit) editDamage(edit.dataset.editDamage);
-            if (detail) showDetail(detail.dataset.detailDamage);
-            if (remove) deleteDamage(remove.dataset.deleteDamage);
-        });
+        $("#damageTableBody")?.addEventListener(
+            "click",
+            event => {
+                const target = event.target;
 
-        $("#damageTableBody")?.addEventListener("change", event => {
-            const select = event.target.closest("[data-status-id]");
-            if (!select) return;
+                if (!(target instanceof Element)) return;
 
-            updateStatus(select.dataset.statusId, select.value);
-        });
+                const edit = target.closest("[data-edit-damage]");
+                const detail = target.closest("[data-detail-damage]");
+                const remove = target.closest("[data-delete-damage]");
+
+                if (edit) {
+                    editDamage(edit.dataset.editDamage);
+                }
+
+                if (detail) {
+                    showDetail(detail.dataset.detailDamage);
+                }
+
+                if (remove) {
+                    deleteDamage(remove.dataset.deleteDamage);
+                }
+            }
+        );
+
+        $("#damageTableBody")?.addEventListener(
+            "change",
+            event => {
+                const target = event.target;
+
+                if (!(target instanceof Element)) return;
+
+                const select = target.closest("[data-status-id]");
+                if (!select) return;
+
+                updateStatus(
+                    select.dataset.statusId,
+                    select.value
+                );
+            }
+        );
 
         // Perbarui data ketika halaman dibuka kembali.
-        $$('[data-page="kerusakan"], a[href="#kerusakan"]').forEach(link => {
-            link.addEventListener("click", () => {
-                damages = readData(STORAGE.damages);
-                renderAll();
+        $$( '[data-page="kerusakan"], a[href="#kerusakan"]' )
+            .forEach(link => {
+                link.addEventListener("click", () => {
+                    damages = readData(STORAGE.damages);
+                    renderComputerOptions();
+                    renderAll();
+                });
             });
+
+        // Perbarui pilihan komputer ketika data komputer berubah.
+        window.addEventListener("storage", event => {
+            if (event.key === STORAGE.computers) {
+                renderComputerOptions();
+            }
         });
     }
 
@@ -894,7 +1045,9 @@
     // =================================================
 
     function init() {
-        if (!$("#kerusakan") || !$("#damageForm")) return;
+        if (!$("#kerusakan") || !$("#damageForm")) {
+            return;
+        }
 
         damages = readData(STORAGE.damages);
 
@@ -902,13 +1055,18 @@
         renderComputerOptions();
         registerEvents();
 
-        $("#damageDate").value = today();
+        const date = $("#damageDate");
+        if (date) date.value = today();
 
         renderAll();
     }
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", init);
+        document.addEventListener(
+            "DOMContentLoaded",
+            init,
+            { once: true }
+        );
     } else {
         init();
     }
