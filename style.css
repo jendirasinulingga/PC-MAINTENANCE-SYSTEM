@@ -1,0 +1,3445 @@
+/* ==========================================
+   PC MAINTENANCE SYSTEM
+   STYLESHEET UTAMA - VERSI PERAPIAN
+========================================== */
+
+/* 1. RESET DAN DASAR */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    height: 100%;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fb;
+    color: #1e293b;
+    min-height: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* 2. LAYOUT UTAMA */
+.container {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* 3. SIDEBAR */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+
+    width: 250px;
+    height: 100vh;
+    padding: 25px 18px;
+
+    flex-shrink: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    color: white;
+    background:
+        radial-gradient(circle at 90% 15%, rgba(59,130,246,.20), transparent 28%),
+        radial-gradient(circle at 10% 85%, rgba(37,99,235,.18), transparent 30%),
+        linear-gradient(145deg, #102b50, #163c68, #102b50);
+}
+
+.sidebar::before {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    right: -110px;
+    top: 170px;
+    border: 1px solid rgba(147,197,253,.13);
+    border-radius: 35px;
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+
+.sidebar::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    right: -90px;
+    bottom: 35px;
+    background-image: radial-gradient(
+        rgba(147,197,253,.25) 1.5px,
+        transparent 1.5px
+    );
+    background-size: 18px 18px;
+    opacity: .45;
+    pointer-events: none;
+}
+
+.sidebar > * {
+    position: relative;
+    z-index: 2;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+}
+
+.brand-logo {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #2563eb;
+    font-size: 22px;
+}
+
+.brand h2 {
+    font-size: 17px;
+}
+
+.brand p {
+    margin-top: 5px;
+    color: #cbd5e1;
+    font-size: 11px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px;
+    border-radius: 8px;
+
+    color: #dbeafe;
+    text-decoration: none;
+    font-size: 14px;
+
+    transition: .2s ease;
+}
+
+.sidebar nav a i {
+    width: 20px;
+    text-align: center;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: #2563eb;
+    color: white;
+}
+
+/* 4. KONTEN UTAMA */
+.main-content {
+    position: relative;
+
+    width: calc(100% - 250px);
+    max-width: calc(100% - 250px);
+    height: 100vh;
+    min-width: 0;
+
+    margin-left: 250px;
+    padding: 30px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+
+    background-color: #f8fafc;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='340' viewBox='0 0 420 340'%3E%3Cg fill='none' stroke='%232563eb' stroke-width='7' stroke-linecap='round' stroke-linejoin='round' opacity='.12'%3E%3Crect x='35' y='35' width='230' height='160' rx='12'/%3E%3Crect x='53' y='53' width='194' height='124' rx='4'/%3E%3Cpath d='M150 195v40m-45 0h90'/%3E%3Crect x='290' y='45' width='95' height='245' rx='10'/%3E%3Cpath d='M310 75h55v125h-55z'/%3E%3Ccircle cx='337' cy='225' r='9'/%3E%3Cpath d='M65 255h185m-165 15h145'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 45px bottom 35px;
+    background-size: 340px auto;
+    background-attachment: local;
+}
+
+header {
+    margin-bottom: 30px;
+}
+
+header h1 {
+    margin-bottom: 8px;
+    font-size: 28px;
+}
+
+header p {
+    color: #64748b;
+}
+
+/* 5. NAVIGASI HALAMAN */
+.page-section {
+    display: none !important;
+    width: 100%;
+    min-width: 0;
+    scroll-margin-top: 20px;
+}
+
+.page-section.active {
+    display: block !important;
+}
+
+/* 6. STATISTIK DASHBOARD */
+.stats,
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 35px;
+}
+
+.card {
+    min-width: 0;
+    padding: 22px;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
+.card h3 {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.card h2 {
+    margin: 15px 0;
+    color: #2563eb;
+    font-size: 30px;
+}
+
+.card p {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.card-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+    border-radius: 9px;
+}
+
+.blue {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.green {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.orange {
+    background: #ffedd5;
+    color: #ea580c;
+}
+
+.red {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* 7. LABORATORIUM */
+.laboratories {
+    margin-bottom: 35px;
+}
+
+.laboratories h2 {
+    margin-bottom: 18px;
+}
+
+.lab-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.lab-card {
+    padding: 25px;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
+.lab-card h3 {
+    margin-bottom: 15px;
+    color: #1d4ed8;
+}
+
+.lab-card p {
+    margin-top: 10px;
+    color: #64748b;
+}
+
+.lab-overview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.lab-overview-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 22px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 3px 10px rgba(0,0,0,.04);
+}
+
+.lab-overview-icon {
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #eaf2ff;
+    color: #2563eb;
+    font-size: 23px;
+}
+
+.lab-overview-card h3 {
+    margin-bottom: 7px;
+}
+
+.lab-overview-card p {
+    color: #64748b;
+}
+
+.lab-overview-card strong {
+    color: #2563eb;
+    font-size: 20px;
+}
+
+.lab-inventory-card {
+    margin-bottom: 25px;
+    padding: 22px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: white;
+}
+
+.lab-inventory-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.lab-inventory-heading h3 {
+    margin-bottom: 7px;
+}
+
+.lab-inventory-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.lab-inventory-heading span {
+    padding: 8px 12px;
+    border-radius: 20px;
+    background: #eaf2ff;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.lab-select-card {
+    position: relative;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.lab-select-card:hover {
+    transform: translateY(-3px);
+    border-color: #2563eb;
+    box-shadow: 0 5px 15px rgba(37,99,235,.12);
+}
+
+.lab-select-card.selected {
+    border: 2px solid #2563eb;
+    background: #eff6ff;
+}
+
+.lab-arrow {
+    margin-left: auto;
+    color: #2563eb;
+}
+
+.lab-detail-page {
+    scroll-margin-top: 20px;
+}
+
+.detail-lab-button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    background: #2563eb;
+    color: white;
+}
+
+.detail-lab-button:hover {
+    background: #1d4ed8;
+}
+
+/* 8. DATA KOMPUTER DAN FORM */
+.computer-section {
+    margin-top: 40px;
+    scroll-margin-top: 20px;
+}
+
+.section-heading {
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    margin-bottom: 8px;
+}
+
+.section-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.content-section {
+    width: 100%;
+    min-width: 0;
+}
+
+.computer-form,
+.computer-table,
+.inventory-card,
+.content-card {
+    min-width: 0;
+    margin-bottom: 25px;
+    padding: 25px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 3px 10px rgba(15,23,42,.04);
+}
+
+.computer-form h3,
+.computer-table h3 {
+    margin-bottom: 20px;
+}
+
+.inventory-header {
+    margin-bottom: 20px;
+}
+
+.inventory-header h3 {
+    margin-bottom: 6px;
+}
+
+.inventory-header p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 8px;
+}
+
+.form-grid label,
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-grid input,
+.form-grid select,
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    background: white;
+    color: #334155;
+    font-size: 14px;
+}
+
+.form-grid input:focus,
+.form-grid select:focus,
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+}
+
+.save-button {
+    margin-top: 20px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: white;
+}
+
+.save-button:hover {
+    background: #1d4ed8;
+}
+
+/* 9. TABEL */
+.table-wrapper,
+.table-container,
+.table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: 10px;
+}
+
+.table-container {
+    margin-top: 15px;
+    border: 1px solid #e2e8f0;
+    background: white;
+}
+
+.computer-table table,
+#computerTable,
+.inventory-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    background: white;
+}
+
+.computer-table th,
+.computer-table td,
+#computerTable th,
+#computerTable td,
+.inventory-table th,
+.inventory-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.computer-table th,
+#computerTable th,
+.inventory-table th {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 700;
+}
+
+.computer-table td,
+#computerTable td,
+.inventory-table td {
+    color: #475569;
+}
+
+#computerTable tbody tr:nth-child(even),
+.inventory-table tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.computer-table tbody tr:hover,
+#computerTable tbody tr:hover,
+.inventory-table tbody tr:hover {
+    background: #eff6ff;
+}
+
+#computerTable td button,
+.inventory-table td button {
+    margin: 2px 4px 2px 0;
+    padding: 8px 12px;
+    border-radius: 6px;
+}
+
+#computerTable td:last-child {
+    min-width: 150px;
+}
+
+/* 10. TOMBOL AKSI */
+.delete-button {
+    padding: 7px 10px;
+    border: none;
+    border-radius: 5px;
+    background: #dc2626;
+    color: white;
+}
+
+.delete-button:hover {
+    background: #b91c1c;
+}
+
+/* 11. BADGE KONDISI KOMPUTER */
+.condition-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.condition-good {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.condition-maintenance {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.condition-broken {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* 12. MODAL DETAIL KOMPUTER */
+.computer-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15,23,42,.55);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    transition: .25s ease;
+}
+
+.computer-modal.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.computer-modal-content {
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    transform: translateY(20px);
+    transition: .25s ease;
+}
+
+.computer-modal.show .computer-modal-content {
+    transform: translateY(0);
+}
+
+.computer-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-eyebrow {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.computer-modal-header h2 {
+    margin: 8px 0 5px;
+    color: #1e293b;
+    font-size: 23px;
+}
+
+.computer-modal-header p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.modal-close {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 25px;
+}
+
+.modal-close:hover {
+    background: #e2e8f0;
+}
+
+.computer-modal-body {
+    padding: 24px;
+}
+
+.modal-code-box {
+    margin-bottom: 20px;
+    padding: 16px;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    background: #eff6ff;
+}
+
+.modal-code-box span,
+.modal-detail-item span,
+.modal-condition-row > span {
+    display: block;
+    margin-bottom: 7px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.modal-code-box strong {
+    color: #1d4ed8;
+    font-size: 19px;
+}
+
+.modal-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    border-top: 1px solid #e2e8f0;
+    border-left: 1px solid #e2e8f0;
+}
+
+.modal-detail-item {
+    min-width: 0;
+    padding: 15px;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-detail-item strong {
+    display: block;
+    overflow-wrap: anywhere;
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.modal-condition-row {
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.computer-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 16px 24px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.modal-close-button {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-weight: 600;
+}
+
+.modal-close-button:hover {
+    background: #1d4ed8;
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
+/* 13. SYSTEM NOTIFICATION MODAL */
+.system-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15,23,42,.55);
+}
+
+.system-modal.show {
+    display: flex;
+}
+
+.system-modal-content {
+    width: 100%;
+    max-width: 400px;
+    padding: 30px;
+    border-radius: 14px;
+    background: white;
+    text-align: center;
+    box-shadow: 0 15px 45px rgba(0,0,0,.2);
+    animation: systemModalShow .25s ease;
+}
+
+.system-modal-icon {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    font-size: 30px;
+}
+
+.system-modal-icon.success {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.system-modal-icon.error {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.system-modal-icon.warning {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.system-modal-content h3 {
+    margin-bottom: 12px;
+    color: #1e293b;
+    font-size: 21px;
+}
+
+.system-modal-content p {
+    margin-bottom: 24px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.system-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.system-modal-actions button {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.system-modal-actions #systemModalOk {
+    background: #2563eb;
+    color: white;
+}
+
+.system-modal-actions .system-cancel {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.system-modal-actions .system-confirm {
+    background: #dc2626;
+    color: white;
+}
+
+.system-modal-actions button:hover {
+    opacity: .85;
+}
+
+body.system-modal-open {
+    overflow: hidden;
+}
+
+@keyframes systemModalShow {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* 14. JADWAL MAINTENANCE */
+#jadwal {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+#jadwal .page-header {
+    margin-bottom: 28px;
+}
+
+#jadwal .page-header h2 {
+    margin-bottom: 8px;
+    color: #1e293b;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+#jadwal .page-header p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+#jadwal .schedule-lab-selection {
+    margin-bottom: 28px;
+}
+
+#jadwal .schedule-lab-selection > h3 {
+    margin-bottom: 15px;
+    color: #1e293b;
+    font-size: 17px;
+}
+
+#jadwal .schedule-lab-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 18px;
+}
+
+#jadwal .schedule-lab-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+    min-height: 105px;
+    padding: 20px;
+    border: 1px solid #dbe3ef;
+    border-radius: 12px;
+    background: white;
+    color: #334155;
+    text-align: left;
+    transition: .2s ease;
+}
+
+#jadwal .schedule-lab-card:hover {
+    transform: translateY(-2px);
+    border-color: #2563eb;
+    background: #f8fbff;
+}
+
+#jadwal .schedule-lab-card.active {
+    border: 2px solid #2563eb;
+    background: #eff6ff;
+}
+
+#jadwal .schedule-lab-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #dbeafe;
+    color: #2563eb;
+    font-size: 21px;
+}
+
+#jadwal .schedule-lab-info {
+    flex: 1;
+    min-width: 0;
+}
+
+#jadwal .schedule-lab-info h3 {
+    margin-bottom: 6px;
+    color: #1e293b;
+    font-size: 15px;
+}
+
+#jadwal .schedule-lab-info p {
+    color: #64748b;
+    font-size: 12px;
+}
+
+#jadwal .schedule-lab-arrow {
+    color: #64748b;
+}
+
+#jadwal .schedule-lab-heading {
+    margin: 28px 0 18px;
+}
+
+#jadwal .schedule-lab-label {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+#jadwal .schedule-lab-heading h3 {
+    margin: 5px 0;
+    color: #1e293b;
+    font-size: 21px;
+}
+
+#jadwal .schedule-lab-heading p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+#jadwal .dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 15px;
+    width: 100%;
+    margin-bottom: 25px;
+}
+
+#jadwal .dashboard-cards .card {
+    min-width: 0;
+    min-height: 105px;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 3px 10px rgba(15,23,42,.04);
+    transition: .2s ease;
+}
+
+#jadwal .dashboard-cards .card:hover {
+    transform: translateY(-3px);
+}
+
+#jadwal .dashboard-cards .card h3 {
+    margin-bottom: 12px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#jadwal .dashboard-cards .card h2 {
+    margin-top: 12px;
+    color: #2563eb;
+    font-size: 28px;
+}
+
+#jadwal .content-card {
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 24px;
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 3px 10px rgba(15,23,42,.04);
+}
+
+#jadwal .content-card > h3 {
+    margin-bottom: 22px;
+    color: #1e293b;
+    font-size: 17px;
+}
+
+#jadwal .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+#jadwal .form-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 8px;
+}
+
+#jadwal .form-group label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#jadwal .form-group input,
+#jadwal .form-group select {
+    width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: white;
+    color: #334155;
+    font-size: 13px;
+    outline: none;
+}
+
+#jadwal .form-group input:focus,
+#jadwal .form-group select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+}
+
+#jadwal .form-group input::placeholder {
+    color: #94a3b8;
+}
+
+#jadwal .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+#jadwal .form-actions button {
+    min-height: 42px;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#jadwal .form-actions button:hover {
+    background: #1d4ed8;
+}
+
+#jadwal #scheduleCancelBtn {
+    background: #64748b;
+}
+
+#jadwal #scheduleCancelBtn:hover {
+    background: #475569;
+}
+
+#jadwal .schedule-table-card {
+    overflow: hidden;
+}
+
+#jadwal .table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+#jadwal .inventory-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+#jadwal .inventory-table thead {
+    background: #eff6ff;
+}
+
+#jadwal .inventory-table th {
+    padding: 14px 12px;
+    border-bottom: 1px solid #dbeafe;
+    color: #1e40af;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+#jadwal .inventory-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+#jadwal .inventory-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+#jadwal .schedule-table-heading {
+    margin-bottom: 18px;
+}
+
+#jadwal .schedule-table-heading h3 {
+    color: #1e293b;
+    font-size: 17px;
+}
+
+#jadwal .schedule-table-heading p {
+    margin-top: 5px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* 15. PANEL KONDISI KOMPUTER */
+.computer-condition-panel {
+    width: 100%;
+    margin: 20px 0;
+    padding: 20px;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    background: #f8fbff;
+}
+
+.computer-condition-panel[hidden] {
+    display: none !important;
+}
+
+.condition-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #dbeafe;
+}
+
+.condition-panel-caption {
+    color: #2563eb;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.condition-panel-header h4 {
+    margin-top: 6px;
+    color: #1e293b;
+    font-size: 16px;
+}
+
+.condition-panel-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 15px;
+    margin-top: 16px;
+}
+
+.condition-priority,
+.condition-recommendation,
+.condition-suggested-type {
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: white;
+}
+
+.condition-priority span,
+.condition-suggested-type span {
+    display: block;
+    margin-bottom: 8px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.condition-priority strong,
+.condition-suggested-type strong {
+    color: #1d4ed8;
+    font-size: 15px;
+}
+
+.condition-recommendation {
+    grid-column: 1 / -1;
+}
+
+.condition-recommendation h5 {
+    margin-bottom: 12px;
+    color: #334155;
+    font-size: 14px;
+}
+
+.condition-recommendation h5 i {
+    margin-right: 6px;
+    color: #2563eb;
+}
+
+.condition-recommendation ul {
+    padding-left: 20px;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* 16. SECTION PLACEHOLDER */
+.placeholder-section {
+    margin-top: 25px;
+    padding: 25px;
+    border-radius: 12px;
+    background: white;
+    scroll-margin-top: 20px;
+}
+
+.placeholder-section p {
+    margin-top: 10px;
+    color: #64748b;
+}
+
+/* 17. RESPONSIVE TABLET */
+@media (max-width: 1100px) {
+    .stats,
+    .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+
+    #jadwal .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+}
+
+/* 18. RESPONSIVE HP */
+@media (max-width: 768px) {
+    html,
+    body {
+        height: auto;
+        overflow: auto;
+    }
+
+    .container {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+        flex-direction: column;
+    }
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+    }
+
+    .sidebar nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 5px;
+    }
+
+    .sidebar nav a {
+        margin: 0;
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .main-content {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        margin-left: 0;
+        padding: 20px;
+        overflow: visible;
+        background-size: 190px auto;
+        background-position: right 15px bottom 25px;
+    }
+
+    .lab-overview {
+        grid-template-columns: 1fr;
+    }
+
+    .lab-inventory-card {
+        padding: 14px;
+    }
+
+    .lab-inventory-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .computer-form,
+    .computer-table {
+        padding: 15px;
+    }
+
+    #jadwal .schedule-lab-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #jadwal .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #jadwal .content-card {
+        padding: 17px;
+    }
+
+    .condition-panel-body {
+        grid-template-columns: 1fr;
+    }
+
+    .condition-recommendation {
+        grid-column: auto;
+    }
+}
+
+/* 19. RESPONSIVE HP KECIL */
+@media (max-width: 600px) {
+    .main-content {
+        padding: 15px;
+    }
+
+    .stats,
+    .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 10px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .card h2 {
+        font-size: 25px;
+    }
+
+    .lab-container {
+        grid-template-columns: 1fr;
+    }
+
+    .computer-modal {
+        padding: 12px;
+    }
+
+    .computer-modal-header,
+    .computer-modal-body {
+        padding: 18px;
+    }
+
+    .modal-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .inventory-table th,
+    .inventory-table td {
+        padding: 12px;
+    }
+
+    .system-modal-content {
+        padding: 24px 20px;
+    }
+
+    #jadwal .page-header h2 {
+        font-size: 21px;
+    }
+
+    #jadwal .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 10px;
+    }
+
+    #jadwal .dashboard-cards .card {
+        min-height: 90px;
+        padding: 14px;
+    }
+
+    #jadwal .dashboard-cards .card h3 {
+        font-size: 11px;
+    }
+
+    #jadwal .dashboard-cards .card h2 {
+        font-size: 23px;
+    }
+
+    #jadwal .schedule-lab-card {
+        padding: 15px;
+    }
+
+    #jadwal .form-actions {
+        flex-direction: column;
+    }
+
+    #jadwal .form-actions button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    .sidebar nav {
+        grid-template-columns: 1fr;
+    }
+
+    .main-content {
+        padding: 12px;
+    }
+
+    .condition-panel-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* ==========================================
+   PC MAINTENANCE SYSTEM
+   STYLESHEET UTAMA - VERSI PERAPIAN
+========================================== */
+
+/* 1. RESET DAN DASAR */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    height: 100%;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fb;
+    color: #1e293b;
+    min-height: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* 2. LAYOUT UTAMA */
+.container {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* 3. SIDEBAR */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+
+    width: 250px;
+    height: 100vh;
+    padding: 25px 18px;
+
+    flex-shrink: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    color: white;
+    background:
+        radial-gradient(circle at 90% 15%, rgba(59,130,246,.20), transparent 28%),
+        radial-gradient(circle at 10% 85%, rgba(37,99,235,.18), transparent 30%),
+        linear-gradient(145deg, #102b50, #163c68, #102b50);
+}
+
+.sidebar::before {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    right: -110px;
+    top: 170px;
+    border: 1px solid rgba(147,197,253,.13);
+    border-radius: 35px;
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+
+.sidebar::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    right: -90px;
+    bottom: 35px;
+    background-image: radial-gradient(
+        rgba(147,197,253,.25) 1.5px,
+        transparent 1.5px
+    );
+    background-size: 18px 18px;
+    opacity: .45;
+    pointer-events: none;
+}
+
+.sidebar > * {
+    position: relative;
+    z-index: 2;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+}
+
+.brand-logo {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #2563eb;
+    font-size: 22px;
+}
+
+.brand h2 {
+    font-size: 17px;
+}
+
+.brand p {
+    margin-top: 5px;
+    color: #cbd5e1;
+    font-size: 11px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px;
+    border-radius: 8px;
+
+    color: #dbeafe;
+    text-decoration: none;
+    font-size: 14px;
+
+    transition: .2s ease;
+}
+
+.sidebar nav a i {
+    width: 20px;
+    text-align: center;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: #2563eb;
+    color: white;
+}
+
+/* 4. KONTEN UTAMA */
+.main-content {
+    position: relative;
+
+    width: calc(100% - 250px);
+    max-width: calc(100% - 250px);
+    height: 100vh;
+    min-width: 0;
+
+    margin-left: 250px;
+    padding: 30px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+
+    background-color: #f8fafc;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='340' viewBox='0 0 420 340'%3E%3Cg fill='none' stroke='%232563eb' stroke-width='7' stroke-linecap='round' stroke-linejoin='round' opacity='.12'%3E%3Crect x='35' y='35' width='230' height='160' rx='12'/%3E%3Crect x='53' y='53' width='194' height='124' rx='4'/%3E%3Cpath d='M150 195v40m-45 0h90'/%3E%3Crect x='290' y='45' width='95' height='245' rx='10'/%3E%3Cpath d='M310 75h55v125h-55z'/%3E%3Ccircle cx='337' cy='225' r='9'/%3E%3Cpath d='M65 255h185m-165 15h145'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 45px bottom 35px;
+    background-size: 340px auto;
+    background-attachment: local;
+}
+
+header {
+    margin-bottom: 30px;
+}
+
+header h1 {
+    margin-bottom: 8px;
+    font-size: 28px;
+}
+
+header p {
+    color: #64748b;
+}
+
+/* 5. NAVIGASI HALAMAN */
+.page-section {
+    display: none !important;
+    width: 100%;
+    min-width: 0;
+    scroll-margin-top: 20px;
+}
+
+.page-section.active {
+    display: block !important;
+}
+
+/* 6. STATISTIK DASHBOARD */
+.stats,
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 35px;
+}
+
+.card {
+    min-width: 0;
+    padding: 22px;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
+.card h3 {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.card h2 {
+    margin: 15px 0;
+    color: #2563eb;
+    font-size: 30px;
+}
+
+.card p {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.card-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+    border-radius: 9px;
+}
+
+.blue {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.green {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.orange {
+    background: #ffedd5;
+    color: #ea580c;
+}
+
+.red {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* 7. LABORATORIUM */
+.laboratories {
+    margin-bottom: 35px;
+}
+
+.laboratories h2 {
+    margin-bottom: 18px;
+}
+
+.lab-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.lab-card {
+    padding: 25px;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
+.lab-card h3 {
+    margin-bottom: 15px;
+    color: #1d4ed8;
+}
+
+.lab-card p {
+    margin-top: 10px;
+    color: #64748b;
+}
+
+.lab-overview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.lab-overview-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 22px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 3px 10px rgba(0,0,0,.04);
+}
+
+.lab-overview-icon {
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #eaf2ff;
+    color: #2563eb;
+    font-size: 23px;
+}
+
+.lab-overview-card h3 {
+    margin-bottom: 7px;
+}
+
+.lab-overview-card p {
+    color: #64748b;
+}
+
+.lab-overview-card strong {
+    color: #2563eb;
+    font-size: 20px;
+}
+
+.lab-inventory-card {
+    margin-bottom: 25px;
+    padding: 22px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: white;
+}
+
+.lab-inventory-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.lab-inventory-heading h3 {
+    margin-bottom: 7px;
+}
+
+.lab-inventory-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.lab-inventory-heading span {
+    padding: 8px 12px;
+    border-radius: 20px;
+    background: #eaf2ff;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.lab-select-card {
+    position: relative;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.lab-select-card:hover {
+    transform: translateY(-3px);
+    border-color: #2563eb;
+    box-shadow: 0 5px 15px rgba(37,99,235,.12);
+}
+
+.lab-select-card.selected {
+    border: 2px solid #2563eb;
+    background: #eff6ff;
+}
+
+.lab-arrow {
+    margin-left: auto;
+    color: #2563eb;
+}
+
+.lab-detail-page {
+    scroll-margin-top: 20px;
+}
+
+.detail-lab-button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    background: #2563eb;
+    color: white;
+}
+
+.detail-lab-button:hover {
+    background: #1d4ed8;
+}
+
+/* 8. DATA KOMPUTER DAN FORM */
+.computer-section {
+    margin-top: 40px;
+    scroll-margin-top: 20px;
+}
+
+.section-heading {
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    margin-bottom: 8px;
+}
+
+.section-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.content-section {
+    width: 100%;
+    min-width: 0;
+}
+
+.computer-form,
+.computer-table,
+.inventory-card,
+.content-card {
+    min-width: 0;
+    margin-bottom: 25px;
+    padding: 25px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 3px 10px rgba(15,23,42,.04);
+}
+
+.computer-form h3,
+.computer-table h3 {
+    margin-bottom: 20px;
+}
+
+.inventory-header {
+    margin-bottom: 20px;
+}
+
+.inventory-header h3 {
+    margin-bottom: 6px;
+}
+
+.inventory-header p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 8px;
+}
+
+.form-grid label,
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-grid input,
+.form-grid select,
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    background: white;
+    color: #334155;
+    font-size: 14px;
+}
+
+.form-grid input:focus,
+.form-grid select:focus,
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+}
+
+.save-button {
+    margin-top: 20px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: white;
+}
+
+.save-button:hover {
+    background: #1d4ed8;
+}
+
+/* 9. TABEL */
+.table-wrapper,
+.table-container,
+.table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: 10px;
+}
+
+.table-container {
+    margin-top: 15px;
+    border: 1px solid #e2e8f0;
+    background: white;
+}
+
+.computer-table table,
+#computerTable,
+.inventory-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    background: white;
+}
+
+.computer-table th,
+.computer-table td,
+#computerTable th,
+#computerTable td,
+.inventory-table th,
+.inventory-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.computer-table th,
+#computerTable th,
+.inventory-table th {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 700;
+}
+
+.computer-table td,
+#computerTable td,
+.inventory-table td {
+    color: #475569;
+}
+
+#computerTable tbody tr:nth-child(even),
+.inventory-table tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.computer-table tbody tr:hover,
+#computerTable tbody tr:hover,
+.inventory-table tbody tr:hover {
+    background: #eff6ff;
+}
+
+#computerTable td button,
+.inventory-table td button {
+    margin: 2px 4px 2px 0;
+    padding: 8px 12px;
+    border-radius: 6px;
+}
+
+#computerTable td:last-child {
+    min-width: 150px;
+}
+
+/* 10. TOMBOL AKSI */
+.delete-button {
+    padding: 7px 10px;
+    border: none;
+    border-radius: 5px;
+    background: #dc2626;
+    color: white;
+}
+
+.delete-button:hover {
+    background: #b91c1c;
+}
+
+/* 11. BADGE KONDISI KOMPUTER */
+.condition-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.condition-good {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.condition-maintenance {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.condition-broken {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* 12. MODAL DETAIL KOMPUTER */
+.computer-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15,23,42,.55);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    transition: .25s ease;
+}
+
+.computer-modal.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.computer-modal-content {
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    transform: translateY(20px);
+    transition: .25s ease;
+}
+
+.computer-modal.show .computer-modal-content {
+    transform: translateY(0);
+}
+
+.computer-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-eyebrow {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.computer-modal-header h2 {
+    margin: 8px 0 5px;
+    color: #1e293b;
+    font-size: 23px;
+}
+
+.computer-modal-header p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.modal-close {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 25px;
+}
+
+.modal-close:hover {
+    background: #e2e8f0;
+}
+
+.computer-modal-body {
+    padding: 24px;
+}
+
+.modal-code-box {
+    margin-bottom: 20px;
+    padding: 16px;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    background: #eff6ff;
+}
+
+.modal-code-box span,
+.modal-detail-item span,
+.modal-condition-row > span {
+    display: block;
+    margin-bottom: 7px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.modal-code-box strong {
+    color: #1d4ed8;
+    font-size: 19px;
+}
+
+.modal-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    border-top: 1px solid #e2e8f0;
+    border-left: 1px solid #e2e8f0;
+}
+
+.modal-detail-item {
+    min-width: 0;
+    padding: 15px;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-detail-item strong {
+    display: block;
+    overflow-wrap: anywhere;
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.modal-condition-row {
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.computer-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 16px 24px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.modal-close-button {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-weight: 600;
+}
+
+.modal-close-button:hover {
+    background: #1d4ed8;
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
+/* 13. SYSTEM NOTIFICATION MODAL */
+.system-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15,23,42,.55);
+}
+
+.system-modal.show {
+    display: flex;
+}
+
+.system-modal-content {
+    width: 100%;
+    max-width: 400px;
+    padding: 30px;
+    border-radius: 14px;
+    background: white;
+    text-align: center;
+    box-shadow: 0 15px 45px rgba(0,0,0,.2);
+    animation: systemModalShow .25s ease;
+}
+
+.system-modal-icon {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    font-size: 30px;
+}
+
+.system-modal-icon.success {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.system-modal-icon.error {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.system-modal-icon.warning {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.system-modal-content h3 {
+    margin-bottom: 12px;
+    color: #1e293b;
+    font-size: 21px;
+}
+
+.system-modal-content p {
+    margin-bottom: 24px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.system-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.system-modal-actions button {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.system-modal-actions #systemModalOk {
+    background: #2563eb;
+    color: white;
+}
+
+.system-modal-actions .system-cancel {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.system-modal-actions .system-confirm {
+    background: #dc2626;
+    color: white;
+}
+
+.system-modal-actions button:hover {
+    opacity: .85;
+}
+
+body.system-modal-open {
+    overflow: hidden;
+}
+
+@keyframes systemModalShow {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* 14. JADWAL MAINTENANCE */
+#jadwal {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+#jadwal .page-header {
+    margin-bottom: 28px;
+}
+
+#jadwal .page-header h2 {
+    margin-bottom: 8px;
+    color: #1e293b;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+#jadwal .page-header p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+#jadwal .schedule-lab-selection {
+    margin-bottom: 28px;
+}
+
+#jadwal .schedule-lab-selection > h3 {
+    margin-bottom: 15px;
+    color: #1e293b;
+    font-size: 17px;
+}
+
+#jadwal .schedule-lab-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 18px;
+}
+
+#jadwal .schedule-lab-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+    min-height: 105px;
+    padding: 20px;
+    border: 1px solid #dbe3ef;
+    border-radius: 12px;
+    background: white;
+    color: #334155;
+    text-align: left;
+    transition: .2s ease;
+}
+
+#jadwal .schedule-lab-card:hover {
+    transform: translateY(-2px);
+    border-color: #2563eb;
+    background: #f8fbff;
+}
+
+#jadwal .schedule-lab-card.active {
+    border: 2px solid #2563eb;
+    background: #eff6ff;
+}
+
+#jadwal .schedule-lab-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #dbeafe;
+    color: #2563eb;
+    font-size: 21px;
+}
+
+#jadwal .schedule-lab-info {
+    flex: 1;
+    min-width: 0;
+}
+
+#jadwal .schedule-lab-info h3 {
+    margin-bottom: 6px;
+    color: #1e293b;
+    font-size: 15px;
+}
+
+#jadwal .schedule-lab-info p {
+    color: #64748b;
+    font-size: 12px;
+}
+
+#jadwal .schedule-lab-arrow {
+    color: #64748b;
+}
+
+#jadwal .schedule-lab-heading {
+    margin: 28px 0 18px;
+}
+
+#jadwal .schedule-lab-label {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+#jadwal .schedule-lab-heading h3 {
+    margin: 5px 0;
+    color: #1e293b;
+    font-size: 21px;
+}
+
+#jadwal .schedule-lab-heading p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+#jadwal .dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 15px;
+    width: 100%;
+    margin-bottom: 25px;
+}
+
+#jadwal .dashboard-cards .card {
+    min-width: 0;
+    min-height: 105px;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 3px 10px rgba(15,23,42,.04);
+    transition: .2s ease;
+}
+
+#jadwal .dashboard-cards .card:hover {
+    transform: translateY(-3px);
+}
+
+#jadwal .dashboard-cards .card h3 {
+    margin-bottom: 12px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#jadwal .dashboard-cards .card h2 {
+    margin-top: 12px;
+    color: #2563eb;
+    font-size: 28px;
+}
+
+#jadwal .content-card {
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 24px;
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 3px 10px rgba(15,23,42,.04);
+}
+
+#jadwal .content-card > h3 {
+    margin-bottom: 22px;
+    color: #1e293b;
+    font-size: 17px;
+}
+
+#jadwal .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+#jadwal .form-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 8px;
+}
+
+#jadwal .form-group label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#jadwal .form-group input,
+#jadwal .form-group select {
+    width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: white;
+    color: #334155;
+    font-size: 13px;
+    outline: none;
+}
+
+#jadwal .form-group input:focus,
+#jadwal .form-group select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+}
+
+#jadwal .form-group input::placeholder {
+    color: #94a3b8;
+}
+
+#jadwal .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+#jadwal .form-actions button {
+    min-height: 42px;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#jadwal .form-actions button:hover {
+    background: #1d4ed8;
+}
+
+#jadwal #scheduleCancelBtn {
+    background: #64748b;
+}
+
+#jadwal #scheduleCancelBtn:hover {
+    background: #475569;
+}
+
+#jadwal .schedule-table-card {
+    overflow: hidden;
+}
+
+#jadwal .table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+#jadwal .inventory-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+#jadwal .inventory-table thead {
+    background: #eff6ff;
+}
+
+#jadwal .inventory-table th {
+    padding: 14px 12px;
+    border-bottom: 1px solid #dbeafe;
+    color: #1e40af;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+#jadwal .inventory-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+#jadwal .inventory-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+#jadwal .schedule-table-heading {
+    margin-bottom: 18px;
+}
+
+#jadwal .schedule-table-heading h3 {
+    color: #1e293b;
+    font-size: 17px;
+}
+
+#jadwal .schedule-table-heading p {
+    margin-top: 5px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* 15. PANEL KONDISI KOMPUTER */
+.computer-condition-panel {
+    width: 100%;
+    margin: 20px 0;
+    padding: 20px;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    background: #f8fbff;
+}
+
+.computer-condition-panel[hidden] {
+    display: none !important;
+}
+
+.condition-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #dbeafe;
+}
+
+.condition-panel-caption {
+    color: #2563eb;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.condition-panel-header h4 {
+    margin-top: 6px;
+    color: #1e293b;
+    font-size: 16px;
+}
+
+.condition-panel-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 15px;
+    margin-top: 16px;
+}
+
+.condition-priority,
+.condition-recommendation,
+.condition-suggested-type {
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: white;
+}
+
+.condition-priority span,
+.condition-suggested-type span {
+    display: block;
+    margin-bottom: 8px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.condition-priority strong,
+.condition-suggested-type strong {
+    color: #1d4ed8;
+    font-size: 15px;
+}
+
+.condition-recommendation {
+    grid-column: 1 / -1;
+}
+
+.condition-recommendation h5 {
+    margin-bottom: 12px;
+    color: #334155;
+    font-size: 14px;
+}
+
+.condition-recommendation h5 i {
+    margin-right: 6px;
+    color: #2563eb;
+}
+
+.condition-recommendation ul {
+    padding-left: 20px;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* 16. SECTION PLACEHOLDER */
+.placeholder-section {
+    margin-top: 25px;
+    padding: 25px;
+    border-radius: 12px;
+    background: white;
+    scroll-margin-top: 20px;
+}
+
+.placeholder-section p {
+    margin-top: 10px;
+    color: #64748b;
+}
+
+/* 17. RESPONSIVE TABLET */
+@media (max-width: 1100px) {
+    .stats,
+    .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+
+    #jadwal .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+}
+
+/* 18. RESPONSIVE HP */
+@media (max-width: 768px) {
+    html,
+    body {
+        height: auto;
+        overflow: auto;
+    }
+
+    .container {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+        flex-direction: column;
+    }
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+    }
+
+    .sidebar nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 5px;
+    }
+
+    .sidebar nav a {
+        margin: 0;
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .main-content {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        margin-left: 0;
+        padding: 20px;
+        overflow: visible;
+        background-size: 190px auto;
+        background-position: right 15px bottom 25px;
+    }
+
+    .lab-overview {
+        grid-template-columns: 1fr;
+    }
+
+    .lab-inventory-card {
+        padding: 14px;
+    }
+
+    .lab-inventory-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .computer-form,
+    .computer-table {
+        padding: 15px;
+    }
+
+    #jadwal .schedule-lab-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #jadwal .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #jadwal .content-card {
+        padding: 17px;
+    }
+
+    .condition-panel-body {
+        grid-template-columns: 1fr;
+    }
+
+    .condition-recommendation {
+        grid-column: auto;
+    }
+}
+
+/* 19. RESPONSIVE HP KECIL */
+@media (max-width: 600px) {
+    .main-content {
+        padding: 15px;
+    }
+
+    .stats,
+    .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 10px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .card h2 {
+        font-size: 25px;
+    }
+
+    .lab-container {
+        grid-template-columns: 1fr;
+    }
+
+    .computer-modal {
+        padding: 12px;
+    }
+
+    .computer-modal-header,
+    .computer-modal-body {
+        padding: 18px;
+    }
+
+    .modal-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .inventory-table th,
+    .inventory-table td {
+        padding: 12px;
+    }
+
+    .system-modal-content {
+        padding: 24px 20px;
+    }
+
+    #jadwal .page-header h2 {
+        font-size: 21px;
+    }
+
+    #jadwal .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 10px;
+    }
+
+    #jadwal .dashboard-cards .card {
+        min-height: 90px;
+        padding: 14px;
+    }
+
+    #jadwal .dashboard-cards .card h3 {
+        font-size: 11px;
+    }
+
+    #jadwal .dashboard-cards .card h2 {
+        font-size: 23px;
+    }
+
+    #jadwal .schedule-lab-card {
+        padding: 15px;
+    }
+
+    #jadwal .form-actions {
+        flex-direction: column;
+    }
+
+    #jadwal .form-actions button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    .sidebar nav {
+        grid-template-columns: 1fr;
+    }
+
+    .main-content {
+        padding: 12px;
+    }
+
+    .condition-panel-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+/* INFORMASI KONDISI KOMPUTER */
+.computer-condition-panel {
+    width: 100%;
+    padding: 22px;
+    margin-bottom: 24px;
+    background: #f8fafc;
+    border: 1px solid #dbe4f0;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.condition-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.condition-panel-icon {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e3efff;
+    color: #2563eb;
+    border-radius: 10px;
+    font-size: 20px;
+}
+
+.condition-panel-header h4 {
+    margin: 0 0 5px;
+    color: #1e293b;
+    font-size: 17px;
+}
+
+.condition-panel-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.condition-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.condition-info-item {
+    min-width: 0;
+    padding: 15px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.condition-info-item span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.condition-info-item strong {
+    color: #1e293b;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.condition-recommendation {
+    margin-top: 18px;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+}
+
+.condition-recommendation h5 {
+    margin: 0 0 12px;
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.condition-recommendation h5 i {
+    color: #e59b22;
+    margin-right: 6px;
+}
+
+#conditionRecommendations {
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+    .condition-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .computer-condition-panel {
+        padding: 16px;
+    }
+}
+/* =====================================
+   TABEL DAFTAR JADWAL MAINTENANCE
+===================================== */
+
+#scheduleTableBody tr {
+    border-bottom: 1px solid #e2e8f0;
+}
+
+#scheduleTableBody td {
+    padding: 16px 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid #e2e8f0;
+    line-height: 1.6;
+}
+
+#scheduleTableBody tr:last-child td {
+    border-bottom: none;
+}
+
+#scheduleTableBody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* Jarak dan keterbacaan isi tabel */
+#scheduleTableBody td strong {
+    display: inline-block;
+    margin-bottom: 3px;
+}
+
+/* Tampilan layar kecil */
+@media (max-width: 768px) {
+    #scheduleTableBody td {
+        padding: 12px 10px;
+        font-size: 13px;
+    }
+}
+/* ==========================================
+   20. PENYEMPURNAAN RESPONSIVE MOBILE
+========================================== */
+
+/* Mencegah elemen melebar keluar layar */
+.main-content,
+.page-section,
+.content-card,
+.computer-form,
+.computer-table,
+.lab-inventory-card {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Tabel dapat digeser dengan nyaman */
+.table-wrapper,
+.table-container,
+.table-responsive {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #94a3b8 #f1f5f9;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+
+    .container {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sidebar {
+        padding: 18px 15px;
+    }
+
+    .brand {
+        margin-bottom: 22px;
+    }
+
+    .sidebar nav a {
+        min-height: 42px;
+        line-height: 1.4;
+    }
+
+    header {
+        margin-bottom: 22px;
+    }
+
+    header h1 {
+        font-size: 23px;
+        line-height: 1.3;
+    }
+
+    .stats,
+    .dashboard-cards,
+    .lab-container,
+    .lab-overview {
+        gap: 12px;
+    }
+
+    .computer-form,
+    .computer-table,
+    .inventory-card,
+    .content-card {
+        padding: 17px;
+    }
+
+    .save-button,
+    .detail-lab-button {
+        min-height: 42px;
+    }
+
+    .computer-modal-content {
+        max-height: 85dvh;
+    }
+
+    #jadwal .inventory-table {
+        min-width: 1050px;
+    }
+}
+
+/* HP */
+@media (max-width: 600px) {
+
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        font-size: 14px;
+    }
+
+    .sidebar {
+        padding:
+            max(16px, env(safe-area-inset-top))
+            14px
+            16px;
+    }
+
+    .brand {
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .brand-logo {
+        width: 40px;
+        height: 40px;
+        font-size: 19px;
+    }
+
+    .brand h2 {
+        font-size: 16px;
+    }
+
+    .sidebar nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .sidebar nav a {
+        min-height: 44px;
+        padding: 10px 8px;
+        gap: 8px;
+        font-size: 11px;
+    }
+
+    .sidebar nav a i {
+        width: 17px;
+    }
+
+    .main-content {
+        padding: 16px 13px;
+        padding-bottom: max(25px, env(safe-area-inset-bottom));
+    }
+
+    header h1 {
+        font-size: 21px;
+    }
+
+    header p {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .card {
+        padding: 14px;
+    }
+
+    .card h3 {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .card h2 {
+        font-size: 23px;
+    }
+
+    .lab-card,
+    .lab-overview-card {
+        padding: 17px;
+    }
+
+    .form-grid {
+        gap: 15px;
+    }
+
+    .form-grid input,
+    .form-grid select,
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        min-height: 45px;
+        font-size: 16px;
+    }
+
+    .save-button {
+        width: 100%;
+        min-height: 45px;
+    }
+
+    .table-wrapper,
+    .table-container,
+    .table-responsive {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .computer-modal {
+        padding: 10px;
+    }
+
+    .computer-modal-content {
+        max-height: 85dvh;
+        border-radius: 12px;
+    }
+
+    .computer-modal-header h2 {
+        font-size: 19px;
+    }
+
+    .system-modal-content {
+        width: 100%;
+        max-width: 360px;
+    }
+
+    #jadwal .content-card {
+        padding: 15px;
+    }
+
+    #jadwal .condition-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #jadwal .form-actions {
+        flex-direction: column;
+    }
+
+    #jadwal .form-actions button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    #scheduleTableBody td {
+        padding: 13px 10px;
+    }
+
+    .condition-info-item {
+        padding: 13px;
+    }
+}
+
+/* HP dengan layar sangat kecil */
+@media (max-width: 380px) {
+
+    .sidebar nav {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar nav a {
+        font-size: 12px;
+    }
+
+    .stats,
+    .dashboard-cards,
+    #jadwal .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .main-content {
+        padding-left: 11px;
+        padding-right: 11px;
+    }
+
+    .computer-form,
+    .computer-table,
+    .content-card,
+    #jadwal .content-card {
+        padding: 13px;
+    }
+}

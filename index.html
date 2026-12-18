@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC Maintenance System</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-logo">
+                <i class="fa-solid fa-desktop"></i>
+            </div>
+            <div>
+                <h2>PC Maintenance</h2>
+                <p>Management System</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="#dashboard" class="nav-link active">
+                <i class="fa-solid fa-gauge-high"></i> Dashboard
+            </a>
+
+            <a href="#data-komputer" class="nav-link">
+                <i class="fa-solid fa-computer"></i> Data Komputer
+            </a>
+
+            <a href="#laboratorium" class="nav-link">
+                <i class="fa-solid fa-building"></i> Laboratorium
+            </a>
+
+            <a href="#jadwal" class="nav-link">
+                <i class="fa-solid fa-calendar-check"></i> Jadwal Maintenance
+            </a>
+
+            <a href="#riwayat" class="nav-link">
+                <i class="fa-solid fa-clock-rotate-left"></i> Riwayat Perawatan
+            </a>
+
+            <a href="#kerusakan" class="nav-link">
+                <i class="fa-solid fa-triangle-exclamation"></i> Data Kerusakan
+            </a>
+
+            <a href="#laporan" class="nav-link">
+                <i class="fa-solid fa-chart-column"></i> Laporan
+            </a>
+        </nav>
+    </aside>
+
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content">
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page-section active">
+
+            <header>
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Sistem Informasi Preventive Maintenance Komputer</p>
+                </div>
+            </header>
+
+            <section class="stats">
+
+                <div class="card">
+                    <div class="card-icon blue">
+                        <i class="fa-solid fa-computer"></i>
+                    </div>
+                    <h3>Total Komputer</h3>
+                    <h2 id="totalComputers">0</h2>
+                    <p>Seluruh laboratorium</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon green">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <h3>Komputer Baik</h3>
+                    <h2 id="goodComputers">0</h2>
+                    <p>Kondisi normal</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon orange">
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                    </div>
+                    <h3>Perlu Maintenance</h3>
+                    <h2 id="maintenanceComputers">0</h2>
+                    <p>Menunggu perawatan</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon red">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <h3>Komputer Rusak</h3>
+                    <h2 id="brokenComputers">0</h2>
+                    <p>Perlu pemeriksaan</p>
+                </div>
+
+            </section>
+
+            <section class="laboratories">
+                <h2>Ringkasan Laboratorium</h2>
+
+                <div class="lab-container">
+
+                    <div class="lab-card">
+                        <h3>
+                            <i class="fa-solid fa-building"></i>
+                            Lab Komputer 1
+                        </h3>
+                        <p>Total komputer: <strong id="lab1Total">0</strong> unit</p>
+                        <p>Komputer baik: <strong id="lab1Good">0</strong></p>
+                        <p>Perlu maintenance: <strong id="lab1Maintenance">0</strong></p>
+                        <p>Komputer rusak: <strong id="lab1Broken">0</strong></p>
+                    </div>
+
+                    <div class="lab-card">
+                        <h3>
+                            <i class="fa-solid fa-building"></i>
+                            Lab Komputer 2
+                        </h3>
+                        <p>Total komputer: <strong id="lab2Total">0</strong> unit</p>
+                        <p>Komputer baik: <strong id="lab2Good">0</strong></p>
+                        <p>Perlu maintenance: <strong id="lab2Maintenance">0</strong></p>
+                        <p>Komputer rusak: <strong id="lab2Broken">0</strong></p>
+                    </div>
+
+                </div>
+            </section>
+
+        </section>
+
+
+        <!-- DATA KOMPUTER -->
+        <section id="data-komputer" class="page-section computer-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Data Inventaris Komputer</h2>
+                    <p>Kelola inventaris komputer kedua laboratorium</p>
+                </div>
+            </div>
+
+            <div class="computer-form">
+                <h3>
+                    <i class="fa-solid fa-plus-circle"></i>
+                    Tambah Komputer
+                </h3>
+
+                <form id="computerForm">
+                    <div class="form-grid">
+
+                        <div>
+                            <label for="pcName">Nama Komputer</label>
+                            <input type="text" id="pcName"
+                                placeholder="Contoh: Komputer Guru" required>
+                        </div>
+
+                        <div>
+                            <label for="pcLab">Laboratorium</label>
+                            <select id="pcLab" required>
+                                <option value="">Pilih Laboratorium</option>
+                                <option value="Lab Komputer 1">Lab Komputer 1</option>
+                                <option value="Lab Komputer 2">Lab Komputer 2</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="pcBrand">Merek / Model</label>
+                            <input type="text" id="pcBrand"
+                                placeholder="Contoh: Lenovo ThinkCentre" required>
+                        </div>
+
+                        <div>
+                            <label for="pcProcessor">Processor</label>
+                            <input type="text" id="pcProcessor"
+                                placeholder="Contoh: Intel Core i5">
+                        </div>
+
+                        <div>
+                            <label for="pcRam">RAM</label>
+                            <input type="text" id="pcRam"
+                                placeholder="Contoh: 8 GB">
+                        </div>
+
+                        <div>
+                            <label for="pcStorage">Penyimpanan</label>
+                            <input type="text" id="pcStorage"
+                                placeholder="Contoh: SSD 256 GB">
+                        </div>
+
+                        <div>
+                            <label for="pcCondition">Kondisi Komputer</label>
+                            <select id="pcCondition" required>
+                                <option value="Baik">Baik</option>
+                                <option value="Perlu Maintenance">Perlu Maintenance</option>
+                                <option value="Rusak">Rusak</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="save-button" id="submitComputerBtn">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Simpan Komputer
+                    </button>
+                </form>
+            </div>
+
+            <div class="card inventory-card">
+                <div class="inventory-header">
+                    <div>
+                        <h3>Daftar Inventaris</h3>
+                        <p>Informasi seluruh komputer yang terdaftar.</p>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table id="computerTable">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Kode Komputer</th>
+                                <th>Nama Komputer</th>
+                                <th>Laboratorium</th>
+                                <th>Merek / Model</th>
+                                <th>Processor</th>
+                                <th>RAM</th>
+                                <th>Penyimpanan</th>
+                                <th>Kondisi</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="computerTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- LABORATORIUM -->
+        <section id="laboratorium" class="page-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Manajemen Laboratorium</h2>
+                    <p>Pilih laboratorium untuk melihat inventaris komputer</p>
+                </div>
+            </div>
+
+            <div class="lab-overview">
+
+                <div class="lab-overview-card lab-select-card"
+                    data-lab="Lab Komputer 1">
+
+                    <div class="lab-overview-icon">
+                        <i class="fa-solid fa-building"></i>
+                    </div>
+
+                    <div>
+                        <h3>Lab Komputer 1</h3>
+                        <p>
+                            <strong id="lab1TotalPage">0</strong>
+                            Unit Komputer
+                        </p>
+                    </div>
+
+                    <i class="fa-solid fa-arrow-right lab-arrow"></i>
+                </div>
+
+                <div class="lab-overview-card lab-select-card"
+                    data-lab="Lab Komputer 2">
+
+                    <div class="lab-overview-icon">
+                        <i class="fa-solid fa-building"></i>
+                    </div>
+
+                    <div>
+                        <h3>Lab Komputer 2</h3>
+                        <p>
+                            <strong id="lab2TotalPage">0</strong>
+                            Unit Komputer
+                        </p>
+                    </div>
+
+                    <i class="fa-solid fa-arrow-right lab-arrow"></i>
+                </div>
+
+            </div>
+
+            <!-- DETAIL LAB 1 -->
+            <div class="lab-inventory-card lab-detail-page"
+                id="lab1Detail" style="display:none;">
+
+                <div class="lab-inventory-heading">
+                    <div>
+                        <h3>Inventaris Lab Komputer 1</h3>
+                        <p>Daftar seluruh komputer di Lab 1</p>
+                    </div>
+                    <span id="lab1CountBadge">0 Komputer</span>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Kode Inventaris</th>
+                                <th>Nama Komputer</th>
+                                <th>Merek</th>
+                                <th>Processor</th>
+                                <th>RAM</th>
+                                <th>Penyimpanan</th>
+                                <th>Kondisi</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lab1ComputerList"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DETAIL LAB 2 -->
+            <div class="lab-inventory-card lab-detail-page"
+                id="lab2Detail" style="display:none;">
+
+                <div class="lab-inventory-heading">
+                    <div>
+                        <h3>Inventaris Lab Komputer 2</h3>
+                        <p>Daftar seluruh komputer di Lab 2</p>
+                    </div>
+                    <span id="lab2CountBadge">0 Komputer</span>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Kode Inventaris</th>
+                                <th>Nama Komputer</th>
+                                <th>Merek</th>
+                                <th>Processor</th>
+                                <th>RAM</th>
+                                <th>Penyimpanan</th>
+                                <th>Kondisi</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lab2ComputerList"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- JADWAL MAINTENANCE -->
+        <section id="jadwal" class="page-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Jadwal Maintenance</h2>
+                    <p>Pengelolaan jadwal perawatan komputer berdasarkan laboratorium</p>
+                </div>
+            </div>
+
+            <!-- PILIH LABORATORIUM -->
+            <div class="lab-overview schedule-lab-selector">
+
+                <button type="button" class="lab-overview-card"
+                    data-schedule-lab="Lab Komputer 1">
+                    <div class="lab-overview-icon">
+                        <i class="fa-solid fa-building"></i>
+                    </div>
+                    <div>
+                        <h3>Lab Komputer 1</h3>
+                        <p>Lihat jadwal maintenance Lab 1</p>
+                    </div>
+                </button>
+
+                <button type="button" class="lab-overview-card"
+                    data-schedule-lab="Lab Komputer 2">
+                    <div class="lab-overview-icon">
+                        <i class="fa-solid fa-building"></i>
+                    </div>
+                    <div>
+                        <h3>Lab Komputer 2</h3>
+                        <p>Lihat jadwal maintenance Lab 2</p>
+                    </div>
+                </button>
+
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <h3 id="scheduleActiveLabLabel">Lab Komputer 1</h3>
+                    <p id="scheduleTableDescription">
+                        Jadwal maintenance komputer Lab Komputer 1
+                    </p>
+                </div>
+            </div>
+
+            <!-- RINGKASAN JADWAL -->
+            <div class="stats">
+
+                <div class="card">
+                    <div class="card-icon blue">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+                    <h3>Total Jadwal</h3>
+                    <h2 id="scheduleTotal">0</h2>
+                    <p>Jadwal aktif</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon orange">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <h3>Segera</h3>
+                    <h2 id="scheduleSoon">0</h2>
+                    <p>Mendekati jadwal</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon blue">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <h3>Hari Ini</h3>
+                    <h2 id="scheduleToday">0</h2>
+                    <p>Jadwal hari ini</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon red">
+                        <i class="fa-solid fa-calendar-xmark"></i>
+                    </div>
+                    <h3>Terlambat</h3>
+                    <h2 id="scheduleOverdue">0</h2>
+                    <p>Melewati jadwal</p>
+                </div>
+
+            </div>
+
+            <!-- FORM JADWAL -->
+            <div class="computer-form">
+
+                <div class="section-heading">
+                    <div>
+                        <h3 id="scheduleFormTitle">
+                            <i class="fa-solid fa-plus-circle"></i>
+                            Tambah Jadwal Maintenance
+                        </h3>
+                        <p>Atur jadwal perawatan komputer laboratorium.</p>
+                    </div>
+                </div>
+
+                <form id="scheduleForm">
+
+                    <!-- INFORMASI KONDISI KOMPUTER -->
+                    <div id="computerConditionPanel"
+     class="computer-condition-panel"
+     style="display:none;">
+
+    <div class="condition-panel-header">
+        <div class="condition-panel-icon">
+            <i class="fa-solid fa-desktop"></i>
+        </div>
+
+        <div>
+            <h4>Informasi Kondisi Komputer</h4>
+            <p>Informasi kondisi dan rekomendasi maintenance.</p>
+        </div>
+    </div>
+
+    <div class="condition-info-grid">
+
+        <div class="condition-info-item">
+            <span>Nama Komputer</span>
+            <strong id="conditionComputerName">-</strong>
+        </div>
+
+        <div class="condition-info-item">
+            <span>Kondisi Komputer</span>
+            <strong id="conditionBadge">-</strong>
+        </div>
+
+        <div class="condition-info-item">
+            <span>Prioritas Perawatan</span>
+            <strong id="conditionPriority">-</strong>
+        </div>
+
+        <div class="condition-info-item">
+            <span>Jenis Perawatan</span>
+            <strong id="conditionSuggestedType">-</strong>
+        </div>
+
+    </div>
+
+    <div class="condition-recommendation">
+        <h5>
+            <i class="fa-solid fa-lightbulb"></i>
+            Rekomendasi Perawatan
+        </h5>
+
+        <div id="conditionRecommendations"></div>
+    </div>
+
+</div>
+                    <div class="form-grid">
+
+                        <div>
+                            <label for="scheduleComputer">Pilih Komputer</label>
+                            <select id="scheduleComputer" required>
+                                <option value="">Pilih Komputer</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="scheduleType">Jenis Maintenance</label>
+                            <select id="scheduleType" required>
+                                <option value="Preventive">Preventive</option>
+                                <option value="Inspeksi">Inspeksi</option>
+                                <option value="Korektif">Korektif</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="scheduleLastDate">Tanggal Maintenance Terakhir</label>
+                            <input type="date" id="scheduleLastDate" required>
+                        </div>
+
+                        <div>
+                            <label for="scheduleFrequency">Frekuensi Maintenance</label>
+                            <select id="scheduleFrequency" required>
+                                <option value="daily">Harian</option>
+                                <option value="weekly">Mingguan</option>
+                                <option value="monthly" selected>Bulanan</option>
+                                <option value="custom">Interval Khusus</option>
+                            </select>
+                        </div>
+
+                        <div id="customIntervalGroup" style="display:none;">
+                            <label for="scheduleInterval">Interval (Hari)</label>
+                            <input type="number" id="scheduleInterval"
+                                min="1" value="30">
+                        </div>
+
+                        <div>
+                            <label for="scheduleNotes">Catatan</label>
+                            <textarea id="scheduleNotes" rows="3"
+                                placeholder="Catatan tambahan maintenance..."></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+
+                        <button type="submit" class="save-button"
+                            id="scheduleSubmitBtn">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Simpan Jadwal
+                        </button>
+
+                        <button type="button" class="cancel-button"
+                            id="scheduleCancelBtn" style="display:none;">
+                            <i class="fa-solid fa-xmark"></i>
+                            Batal Edit
+                        </button>
+
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- TABEL JADWAL -->
+            <div class="card inventory-card">
+
+                <div class="inventory-header">
+                    <div>
+                        <h3>Daftar Jadwal Maintenance</h3>
+                        <p>Jadwal aktif untuk laboratorium yang dipilih.</p>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Kode Komputer</th>
+                                <th>Nama Komputer</th>
+                                <th>Laboratorium</th>
+                                <th>Jenis</th>
+                                <th>Frekuensi</th>
+                                <th>Terakhir</th>
+                                <th>Berikutnya</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleTableBody"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RIWAYAT PERAWATAN -->
+        <section id="riwayat" class="page-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Riwayat Perawatan</h2>
+                    <p>Catatan aktivitas perawatan komputer yang telah selesai.</p>
+                </div>
+            </div>
+
+            <!-- schedule.js membuat maintenanceHistoryContainer di sini -->
+
+        </section>
+
+
+        <!-- DATA KERUSAKAN -->
+        <section id="kerusakan" class="page-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Data Kerusakan Komputer</h2>
+                    <p>Pencatatan laporan kerusakan dan tindakan perbaikan komputer</p>
+                </div>
+            </div>
+
+            <!-- RINGKASAN KERUSAKAN -->
+            <div class="stats damage-summary">
+
+                <div class="card">
+                    <div class="card-icon blue">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                    <h3>Total Laporan</h3>
+                    <h2 id="damageTotal">0</h2>
+                    <p>Seluruh laporan kerusakan</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon orange">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                    </div>
+                    <h3>Dilaporkan</h3>
+                    <h2 id="damageReported">0</h2>
+                    <p>Menunggu penanganan</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon blue">
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                    </div>
+                    <h3>Dalam Penanganan</h3>
+                    <h2 id="damageHandling">0</h2>
+                    <p>Sedang diperbaiki</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon green">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <h3>Selesai</h3>
+                    <h2 id="damageCompleted">0</h2>
+                    <p>Perbaikan selesai</p>
+                </div>
+
+            </div>
+
+            <!-- FORM LAPORAN KERUSAKAN -->
+            <div class="computer-form damage-form-card">
+
+                <div class="section-heading">
+                    <div>
+                        <h3 id="damageFormTitle">
+                            <i class="fa-solid fa-plus-circle"></i>
+                            Tambah Laporan Kerusakan
+                        </h3>
+                        <p>Isi informasi kerusakan komputer dengan lengkap.</p>
+                    </div>
+                </div>
+
+                <form id="damageForm">
+
+                    <div class="form-grid">
+
+                        <div>
+                            <label for="damageComputer">Komputer</label>
+                            <select id="damageComputer" required>
+                                <option value="">Pilih Komputer</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="damageDate">Tanggal Kerusakan</label>
+                            <input type="date" id="damageDate" required>
+                        </div>
+
+                        <div>
+                            <label for="damageCategory">Kategori Kerusakan</label>
+                            <select id="damageCategory" required>
+                                <option value="">Pilih Kategori</option>
+                                <option value="Power">Power</option>
+                                <option value="Hardware">Hardware</option>
+                                <option value="Software">Software</option>
+                                <option value="Display">Display</option>
+                                <option value="Peripheral">Peripheral</option>
+                                <option value="Network">Network</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="damagePriority">Prioritas</label>
+                            <select id="damagePriority" required>
+                                <option value="">Pilih Prioritas</option>
+                                <option value="Rendah">Rendah</option>
+                                <option value="Sedang">Sedang</option>
+                                <option value="Tinggi">Tinggi</option>
+                                <option value="Kritis">Kritis</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="damageDescription">Deskripsi Kerusakan</label>
+                            <textarea id="damageDescription"
+                                placeholder="Jelaskan gejala atau kerusakan komputer..."
+                                rows="3" required></textarea>
+                        </div>
+
+                        <div>
+                            <label for="damageNotes">Catatan Tambahan</label>
+                            <textarea id="damageNotes"
+                                placeholder="Catatan pemeriksaan atau tindakan..."
+                                rows="3"></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+
+                        <button type="submit" class="save-button"
+                            id="damageSubmitBtn">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Simpan Laporan
+                        </button>
+
+                        <button type="button" class="cancel-button"
+                            id="damageCancelBtn" style="display:none;">
+                            <i class="fa-solid fa-xmark"></i>
+                            Batal Edit
+                        </button>
+
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- DAFTAR LAPORAN KERUSAKAN -->
+            <div class="card inventory-card">
+
+                <div class="inventory-header">
+                    <div>
+                        <h3>Daftar Laporan Kerusakan</h3>
+                        <p>Data laporan kerusakan berdasarkan laboratorium dan status.</p>
+                    </div>
+                </div>
+
+                <div class="form-grid damage-filter">
+
+                    <div>
+                        <label for="damageLabFilter">Filter Laboratorium</label>
+                        <select id="damageLabFilter">
+                            <option value="Semua">Semua Laboratorium</option>
+                            <option value="Lab Komputer 1">Lab Komputer 1</option>
+                            <option value="Lab Komputer 2">Lab Komputer 2</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="damageStatusFilter">Filter Status</label>
+                        <select id="damageStatusFilter">
+                            <option value="Semua">Semua Status</option>
+                            <option value="Dilaporkan">Dilaporkan</option>
+                            <option value="Dalam Penanganan">Dalam Penanganan</option>
+                            <option value="Selesai">Selesai</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="table-container">
+                    <table id="damageTable">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Tanggal</th>
+                                <th>Kode Komputer</th>
+                                <th>Nama Komputer</th>
+                                <th>Laboratorium</th>
+                                <th>Kategori</th>
+                                <th>Prioritas</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="damageTableBody"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- LAPORAN -->
+        <section id="laporan" class="page-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Laporan Maintenance</h2>
+                    <p>Rekapitulasi inventaris dan kegiatan maintenance</p>
+                </div>
+            </div>
+
+            <div id="reportContainer"></div>
+
+        </section>
+
+    </main>
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script src="config.js"></script>
+<script src="utils.js"></script>
+<script src="notification.js"></script>
+<script src="computers.js"></script>
+<script src="laboratorium.js"></script>
+<script src="schedule.js"></script>
+<script src="kerusakan.js"></script>
+<script src="navigation.js"></script>
+
+</body>
+</html>
