@@ -5,7 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PC Maintenance System</title>
 
+    <!-- CSS DASHBOARD UTAMA -->
     <link rel="stylesheet" href="style.css">
+
+    <!-- CSS AUTHENTICATION -->
+    <link rel="stylesheet" href="auth.css">
+
+    <!-- FONT AWESOME -->
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
@@ -853,14 +859,29 @@
 
 
 <!-- JAVASCRIPT -->
+
+<!-- 1. LIBRARY SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- 2. KONFIGURASI APLIKASI -->
 <script src="config.js"></script>
+<script src="supabase-client.js"></script>
+
+<!-- 3. UTILITAS DAN NOTIFIKASI -->
 <script src="utils.js"></script>
 <script src="notification.js"></script>
+
+<!-- 4. AUTHENTICATION -->
+<script src="auth.js"></script>
+
+<!-- 5. MODUL APLIKASI -->
 <script src="computers.js"></script>
 <script src="laboratorium.js"></script>
 <script src="schedule.js"></script>
 <script src="kerusakan.js"></script>
 <script src="navigation.js"></script>
+<script src="laporan.js"></script>
 
+</body>
 </body>
 </html>
