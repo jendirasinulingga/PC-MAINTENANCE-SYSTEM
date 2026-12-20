@@ -1,8 +1,22 @@
+
 /* =====================================================
    PC MAINTENANCE SYSTEM
    JADWAL & RIWAYAT PERAWATAN
    Lab Komputer 1 dan Lab Komputer 2
-   Versi dengan Detail Riwayat yang Diperbarui
+
+   FINAL REVISION:
+   - Sinkronisasi otomatis data inventaris komputer
+   - Jadwal otomatis untuk komputer baru
+   - Status Selesai setelah maintenance dilakukan
+   - Status Selesai tersimpan sampai jadwal berikutnya
+   - Jadwal berikutnya dihitung otomatis
+   - Riwayat perawatan tersimpan terpisah
+   - Checklist maintenance
+   - Detail riwayat perawatan
+   - Hapus riwayat individual
+   - Pemisahan data dua laboratorium
+   - Penyimpanan dengan perlindungan data
+   - Notifikasi dan modal kustom
 ===================================================== */
 
 (() => {
@@ -11,7 +25,8 @@
     const STORAGE = {
         computers: "computers",
         schedules: "pcMaintenanceSchedules",
-        history: "pcMaintenanceHistory"
+        history: "pcMaintenanceHistory",
+        damages: "pcMaintenanceDamageReports"
     };
 
     let schedules = [];
@@ -32,10 +47,14 @@
 
     function readData(key) {
         try {
-            const data = JSON.parse(localStorage.getItem(key));
+            const raw = localStorage.getItem(key);
+            if (!raw) return [];
+
+            const data = JSON.parse(raw);
             return Array.isArray(data) ? data : [];
+
         } catch (error) {
-            console.error("Gagal membaca data:", key, error);
+            console.error(`Gagal membaca ${key}:`, error);
             return [];
         }
     }
@@ -44,9 +63,58 @@
         try {
             localStorage.setItem(key, JSON.stringify(data));
             return true;
+
         } catch (error) {
-            console.error("Gagal menyimpan data:", key, error);
-            showMessage("Penyimpanan gagal. Periksa kapasitas browser.", "error");
+            console.error(`Gagal menyimpan ${key}:`, error);
+
+            showMessage(
+                "Penyimpanan gagal. Periksa kapasitas browser.",
+                "error"
+            );
+
+            return false;
+        }
+    }
+
+    function saveMultipleData(updates) {
+        const previousData = updates.map(item => ({
+            key: item.key,
+            value: localStorage.getItem(item.key)
+        }));
+
+        try {
+            updates.forEach(item => {
+                localStorage.setItem(
+                    item.key,
+                    JSON.stringify(item.data)
+                );
+            });
+
+            return true;
+
+        } catch (error) {
+            console.error("Gagal menyimpan maintenance:", error);
+
+            previousData.forEach(item => {
+                try {
+                    if (item.value === null) {
+                        localStorage.removeItem(item.key);
+                    } else {
+                        localStorage.setItem(item.key, item.value);
+                    }
+                } catch (restoreError) {
+                    console.error(
+                        "Gagal memulihkan data:",
+                        restoreError
+                    );
+                }
+            });
+
+            showMessage(
+                "Penyimpanan gagal. Data sebelumnya dipertahankan.",
+                "error"
+            );
+
             return false;
         }
     }
@@ -57,7 +125,7 @@
     }
 
     // =================================================
-    // TANGGAL
+    // TANGGAL DAN UTILITAS
     // =================================================
 
     function today() {
@@ -72,6 +140,9 @@
 
     function addDays(dateString, days) {
         const d = new Date(dateString + "T00:00:00");
+
+        if (Number.isNaN(d.getTime())) return today();
+
         d.setDate(d.getDate() + Number(days));
 
         return [
@@ -86,7 +157,9 @@
 
         const d = new Date(value + "T00:00:00");
 
-        if (Number.isNaN(d.getTime())) return value;
+        if (Number.isNaN(d.getTime())) {
+            return String(value);
+        }
 
         return d.toLocaleDateString("id-ID", {
             day: "2-digit",
@@ -126,7 +199,7 @@
 
         showMessage.timer = setTimeout(() => {
             toast.classList.remove("show");
-        }, 3500);
+        }, 4500);
     }
 
     // =================================================
@@ -138,13 +211,13 @@
     }
 
     function getComputer(id) {
-        return getComputers().find(pc =>
-            String(pc.id) === String(id)
+        return getComputers().find(
+            pc => String(pc.id) === String(id)
         );
     }
 
     function getLab(pc) {
-        return pc?.lab || "";
+        return String(pc?.lab || "").trim();
     }
 
     function getName(pc) {
@@ -156,11 +229,92 @@
     }
 
     // =================================================
-    // KONDISI KOMPUTER
+    // SINKRONISASI JADWAL DENGAN INVENTARIS
+    // =================================================
+
+    function synchronizeSchedulesWithComputers() {
+        const computerData = getComputers();
+
+        if (!Array.isArray(computerData)) return;
+
+        let changed = false;
+        const nextSchedules = [...schedules];
+
+        computerData.forEach(pc => {
+            if (!pc || pc.id == null) return;
+
+            const existingIndex = nextSchedules.findIndex(item =>
+                String(item.computerId) === String(pc.id)
+            );
+
+            const computerName = getName(pc);
+            const computerCode = getCode(pc);
+            const lab = getLab(pc);
+
+            if (existingIndex !== -1) {
+                const existing = nextSchedules[existingIndex];
+
+                const updated = {
+                    ...existing,
+                    computerName,
+                    computerCode,
+                    lab
+                };
+
+                if (
+                    existing.computerName !== computerName ||
+                    existing.computerCode !== computerCode ||
+                    existing.lab !== lab
+                ) {
+                    nextSchedules[existingIndex] = updated;
+                    changed = true;
+                }
+
+                return;
+            }
+
+            const lastDate =
+                pc.lastMaintenanceDate || today();
+
+            const interval =
+                Number(pc.maintenanceIntervalDays) || 7;
+
+            const frequency =
+                pc.maintenanceFrequency || "weekly";
+
+            nextSchedules.push({
+                id: makeId(),
+                computerId: pc.id,
+                computerName,
+                computerCode,
+                lab,
+                frequency,
+                interval,
+                lastDate,
+                nextDate: addDays(lastDate, interval),
+                type: "Preventive",
+                notes: "Jadwal otomatis dari data inventaris komputer.",
+                createdAt: new Date().toISOString()
+            });
+
+            changed = true;
+        });
+
+        if (changed) {
+            if (saveData(STORAGE.schedules, nextSchedules)) {
+                schedules = nextSchedules;
+            }
+        }
+    }
+
+    // =================================================
+    // REKOMENDASI KONDISI KOMPUTER
     // =================================================
 
     function getConditionInfo(condition) {
-        const value = String(condition || "").trim().toLowerCase();
+        const value = String(condition || "")
+            .trim()
+            .toLowerCase();
 
         if (value === "rusak") {
             return {
@@ -170,7 +324,7 @@
                 type: "Korektif",
                 typeLabel: "Corrective Maintenance",
                 recommendations: [
-                    "Identifikasi gejala kerusakan komputer sebelum melakukan pembongkaran.",
+                    "Identifikasi gejala kerusakan komputer.",
                     "Periksa kabel power, konektor, dan sumber listrik.",
                     "Periksa kondisi RAM, penyimpanan, dan motherboard.",
                     "Periksa kipas pendingin serta kemungkinan panas berlebih.",
@@ -193,9 +347,9 @@
                     "Bersihkan debu pada casing, kipas, dan ventilasi udara.",
                     "Periksa suhu kerja dan kelancaran kipas pendingin.",
                     "Periksa kondisi kabel serta konektor perangkat.",
-                    "Periksa kesehatan media penyimpanan dan kapasitas ruang.",
-                    "Periksa sistem operasi dan aplikasi yang digunakan.",
-                    "Lakukan pengujian fungsi komputer setelah pemeriksaan."
+                    "Periksa kesehatan media penyimpanan.",
+                    "Periksa sistem operasi dan aplikasi.",
+                    "Lakukan pengujian fungsi komputer."
                 ]
             };
         }
@@ -211,9 +365,9 @@
                 "Periksa kondisi kabel power dan kabel data.",
                 "Pastikan ventilasi udara tidak terhalang.",
                 "Periksa fungsi kipas pendingin.",
-                "Periksa kondisi keyboard, mouse, dan monitor.",
+                "Periksa keyboard, mouse, dan monitor.",
                 "Periksa pembaruan sistem operasi dan keamanan.",
-                "Lakukan pengujian fungsi komputer secara berkala."
+                "Lakukan pengujian fungsi komputer."
             ]
         };
     }
@@ -227,6 +381,7 @@
 
         if (!pc) {
             panel.hidden = true;
+            panel.style.display = "none";
             return;
         }
 
@@ -235,26 +390,29 @@
         panel.hidden = false;
         panel.style.display = "block";
 
-        const name = $("#conditionComputerName");
-        const badge = $("#conditionBadge");
-        const priority = $("#conditionPriority");
-        const type = $("#conditionSuggestedType");
-        const recommendations = $("#conditionRecommendations");
-
-        if (name) name.textContent = getName(pc);
-
-        if (badge) {
-            badge.textContent = info.label;
-            badge.className = "condition-badge " + info.badge;
+        if ($("#conditionComputerName")) {
+            $("#conditionComputerName").textContent = getName(pc);
         }
 
-        if (priority) priority.textContent = info.priority;
-        if (type) type.textContent = info.typeLabel;
+        if ($("#conditionBadge")) {
+            $("#conditionBadge").textContent = info.label;
+            $("#conditionBadge").className =
+                "condition-badge " + info.badge;
+        }
 
-        if (recommendations) {
-            recommendations.innerHTML = info.recommendations
-                .map(item => `<li>${escapeHTML(item)}</li>`)
-                .join("");
+        if ($("#conditionPriority")) {
+            $("#conditionPriority").textContent = info.priority;
+        }
+
+        if ($("#conditionSuggestedType")) {
+            $("#conditionSuggestedType").textContent = info.typeLabel;
+        }
+
+        if ($("#conditionRecommendations")) {
+            $("#conditionRecommendations").innerHTML =
+                info.recommendations
+                    .map(item => `<li>${escapeHTML(item)}</li>`)
+                    .join("");
         }
 
         const typeSelect = $("#scheduleType");
@@ -265,11 +423,12 @@
     }
 
     // =================================================
-    // FREKUENSI
+    // FREKUENSI MAINTENANCE
     // =================================================
 
     function getInterval() {
-        const frequency = $("#scheduleFrequency")?.value || "weekly";
+        const frequency =
+            $("#scheduleFrequency")?.value || "weekly";
 
         const values = {
             daily: 1,
@@ -301,13 +460,12 @@
     function updateCustomInterval() {
         const frequency = $("#scheduleFrequency")?.value;
         const group = $("#customIntervalGroup");
+        const input = $("#scheduleInterval");
 
         if (group) {
             group.style.display =
                 frequency === "custom" ? "block" : "none";
         }
-
-        const input = $("#scheduleInterval");
 
         if (input) {
             input.required = frequency === "custom";
@@ -315,7 +473,7 @@
     }
 
     // =================================================
-    // LABORATORIUM
+    // PEMILIHAN LAB DAN KOMPUTER
     // =================================================
 
     function renderComputerOptions() {
@@ -323,38 +481,31 @@
         if (!select) return;
 
         const previous = select.value;
-        const allComputers = getComputers();
 
-        const computers = allComputers.filter(pc =>
-            String(pc.lab || "").trim() === activeLab
-        );
-
-        computers.sort((a, b) =>
-            String(a.code || "").localeCompare(
-                String(b.code || ""),
-                "id",
-                { numeric: true }
-            )
-        );
+        const computersInLab = getComputers()
+            .filter(pc => getLab(pc) === activeLab)
+            .sort((a, b) =>
+                String(a.code || "").localeCompare(
+                    String(b.code || ""),
+                    "id",
+                    { numeric: true }
+                )
+            );
 
         select.innerHTML = `
             <option value="">-- Pilih Komputer --</option>
 
-            ${computers.map(pc => {
-                const condition = String(pc.condition || "Baik").trim();
-
-                return `
-                    <option value="${escapeHTML(pc.id)}">
-                        ${escapeHTML(getCode(pc))} -
-                        ${escapeHTML(getName(pc))}
-                        (${escapeHTML(condition)})
-                    </option>
-                `;
-            }).join("")}
+            ${computersInLab.map(pc => `
+                <option value="${escapeHTML(pc.id)}">
+                    ${escapeHTML(getCode(pc))} -
+                    ${escapeHTML(getName(pc))}
+                    (${escapeHTML(String(pc.condition || "Baik").trim())})
+                </option>
+            `).join("")}
         `;
 
-        if (computers.some(pc =>
-            String(pc.id) === String(previous)
+        if (computersInLab.some(
+            pc => String(pc.id) === String(previous)
         )) {
             select.value = previous;
         }
@@ -367,6 +518,7 @@
 
         $$("[data-schedule-lab]").forEach(button => {
             const active = button.dataset.scheduleLab === lab;
+
             button.classList.toggle("active", active);
             button.setAttribute("aria-pressed", String(active));
         });
@@ -375,9 +527,9 @@
         if (label) label.textContent = lab;
 
         const description = $("#scheduleTableDescription");
-
         if (description) {
-            description.textContent = `Daftar jadwal maintenance ${lab}`;
+            description.textContent =
+                `Daftar jadwal maintenance ${lab}`;
         }
 
         resetForm();
@@ -393,24 +545,29 @@
 
         editingId = null;
 
-        const title = $("#scheduleFormTitle");
-        const submit = $("#scheduleSubmitBtn");
-        const cancel = $("#scheduleCancelBtn");
+        if ($("#scheduleFormTitle")) {
+            $("#scheduleFormTitle").textContent =
+                "Tambah Jadwal Maintenance";
+        }
 
-        if (title) title.textContent = "Tambah Jadwal Maintenance";
-
-        if (submit) {
-            submit.innerHTML =
+        if ($("#scheduleSubmitBtn")) {
+            $("#scheduleSubmitBtn").innerHTML =
                 '<i class="fas fa-save"></i> Simpan Jadwal';
         }
 
-        if (cancel) cancel.style.display = "none";
+        if ($("#scheduleCancelBtn")) {
+            $("#scheduleCancelBtn").style.display = "none";
+        }
 
         updateCustomInterval();
         renderComputerOptions();
 
         const panel = $("#computerConditionPanel");
-        if (panel) panel.hidden = true;
+
+        if (panel) {
+            panel.hidden = true;
+            panel.style.display = "none";
+        }
     }
 
     function handleSubmit(event) {
@@ -418,24 +575,38 @@
 
         const computerId = $("#scheduleComputer")?.value;
         const pc = getComputer(computerId);
-
         const date = $("#scheduleLastDate")?.value;
-        const frequency = $("#scheduleFrequency")?.value || "weekly";
-        const type = $("#scheduleType")?.value || "Preventive";
-        const notes = $("#scheduleNotes")?.value || "";
+
+        const frequency =
+            $("#scheduleFrequency")?.value || "weekly";
+
+        const type =
+            $("#scheduleType")?.value || "Preventive";
+
+        const notes =
+            $("#scheduleNotes")?.value || "";
 
         if (!pc) {
-            showMessage("Silakan pilih komputer terlebih dahulu.", "error");
+            showMessage(
+                "Silakan pilih komputer terlebih dahulu.",
+                "error"
+            );
             return;
         }
 
         if (getLab(pc) !== activeLab) {
-            showMessage("Komputer tidak sesuai dengan laboratorium aktif.", "error");
+            showMessage(
+                "Komputer tidak sesuai dengan laboratorium aktif.",
+                "error"
+            );
             return;
         }
 
         if (!date) {
-            showMessage("Tanggal maintenance harus diisi.", "error");
+            showMessage(
+                "Tanggal maintenance harus diisi.",
+                "error"
+            );
             return;
         }
 
@@ -445,20 +616,29 @@
             frequency === "custom" &&
             (!$("#scheduleInterval")?.value || interval < 1)
         ) {
-            showMessage("Masukkan interval custom yang benar.", "error");
+            showMessage(
+                "Masukkan interval custom yang benar.",
+                "error"
+            );
             return;
         }
 
         const duplicate = schedules.find(item =>
             String(item.computerId) === String(computerId) &&
-            item.lab === activeLab &&
             item.id !== editingId
         );
 
         if (duplicate) {
-            showMessage("Komputer ini sudah memiliki jadwal aktif.", "error");
+            showMessage(
+                "Komputer ini sudah memiliki jadwal aktif.",
+                "error"
+            );
             return;
         }
+
+        const oldItem = editingId
+            ? schedules.find(item => item.id === editingId)
+            : null;
 
         const schedule = {
             id: editingId || makeId(),
@@ -472,33 +652,87 @@
             lastDate: date,
             nextDate: addDays(date, interval),
             notes,
-            createdAt: new Date().toISOString()
+            createdAt:
+                oldItem?.createdAt || new Date().toISOString()
         };
 
-        const wasEditing = Boolean(editingId);
+        const computerData = getComputers();
 
-        const updated = editingId
+        const computerIndex = computerData.findIndex(
+            item => String(item.id) === String(pc.id)
+        );
+
+        if (computerIndex === -1) {
+            showMessage(
+                "Data komputer tidak ditemukan.",
+                "error"
+            );
+            return;
+        }
+
+        const updatedComputer = {
+            ...computerData[computerIndex],
+            maintenanceFrequency: frequency,
+            maintenanceIntervalDays: interval,
+            lastMaintenanceDate: date
+        };
+
+        const updatedComputers = [...computerData];
+        updatedComputers[computerIndex] = updatedComputer;
+
+        const updatedSchedules = editingId
             ? schedules.map(item =>
                 item.id === editingId ? schedule : item
             )
             : [...schedules, schedule];
 
-        if (!saveData(STORAGE.schedules, updated)) return;
+        if (!saveMultipleData([
+            {
+                key: STORAGE.computers,
+                data: updatedComputers
+            },
+            {
+                key: STORAGE.schedules,
+                data: updatedSchedules
+            }
+        ])) return;
 
-        schedules = updated;
+        schedules = updatedSchedules;
+
+        if (
+            typeof computers !== "undefined" &&
+            Array.isArray(computers)
+        ) {
+            computers.splice(
+                0,
+                computers.length,
+                ...updatedComputers
+            );
+        }
+
+        window.dispatchEvent(
+            new CustomEvent("pc-maintenance:computers-updated")
+        );
 
         resetForm();
         renderSchedules();
 
+        if (typeof renderComputers === "function") {
+            renderComputers();
+        }
+
         showMessage(
-            wasEditing
-                ? "Jadwal berhasil diperbarui."
+            editingId
+                ? "Jadwal maintenance berhasil diperbarui."
                 : "Jadwal maintenance berhasil disimpan."
         );
     }
 
     function editSchedule(id) {
-        const item = schedules.find(row => row.id === id);
+        const item = schedules.find(
+            row => String(row.id) === String(id)
+        );
+
         if (!item) return;
 
         if (item.lab !== activeLab) {
@@ -509,23 +743,52 @@
 
         renderComputerOptions();
 
-        $("#scheduleComputer").value = item.computerId;
-        $("#scheduleType").value = item.type || "Preventive";
-        $("#scheduleFrequency").value = item.frequency || "weekly";
-        $("#scheduleInterval").value = item.interval || 7;
-        $("#scheduleLastDate").value = item.lastDate || today();
-        $("#scheduleNotes").value = item.notes || "";
+        if ($("#scheduleComputer")) {
+            $("#scheduleComputer").value = item.computerId;
+        }
+
+        if ($("#scheduleType")) {
+            $("#scheduleType").value =
+                item.type || "Preventive";
+        }
+
+        if ($("#scheduleFrequency")) {
+            $("#scheduleFrequency").value =
+                item.frequency || "weekly";
+        }
+
+        if ($("#scheduleInterval")) {
+            $("#scheduleInterval").value =
+                item.interval || 7;
+        }
+
+        if ($("#scheduleLastDate")) {
+            $("#scheduleLastDate").value =
+                item.lastDate || today();
+        }
+
+        if ($("#scheduleNotes")) {
+            $("#scheduleNotes").value =
+                item.notes || "";
+        }
 
         updateCustomInterval();
         renderConditionPanel();
 
-        const title = $("#scheduleFormTitle");
-        const submit = $("#scheduleSubmitBtn");
-        const cancel = $("#scheduleCancelBtn");
+        if ($("#scheduleFormTitle")) {
+            $("#scheduleFormTitle").textContent =
+                "Edit Jadwal Maintenance";
+        }
 
-        if (title) title.textContent = "Edit Jadwal Maintenance";
-        if (submit) submit.textContent = "Simpan Perubahan";
-        if (cancel) cancel.style.display = "inline-block";
+        if ($("#scheduleSubmitBtn")) {
+            $("#scheduleSubmitBtn").textContent =
+                "Simpan Perubahan";
+        }
+
+        if ($("#scheduleCancelBtn")) {
+            $("#scheduleCancelBtn").style.display =
+                "inline-block";
+        }
 
         $("#scheduleForm")?.scrollIntoView({
             behavior: "smooth",
@@ -534,7 +797,7 @@
     }
 
     // =================================================
-    // KONFIRMASI KUSTOM JADWAL
+    // KONFIRMASI KUSTOM
     // =================================================
 
     function confirmAction(message, callback) {
@@ -553,8 +816,13 @@
                 <p>${escapeHTML(message)}</p>
 
                 <div class="maintenance-confirm-actions">
-                    <button type="button" data-cancel>Batalkan</button>
-                    <button type="button" data-continue>Ya, Lanjutkan</button>
+                    <button type="button" data-cancel>
+                        Batalkan
+                    </button>
+
+                    <button type="button" data-continue>
+                        Ya, Lanjutkan
+                    </button>
                 </div>
             </div>
         `;
@@ -572,13 +840,18 @@
     }
 
     function deleteSchedule(id) {
-        const item = schedules.find(row => row.id === id);
+        const item = schedules.find(
+            row => String(row.id) === String(id)
+        );
+
         if (!item) return;
 
         confirmAction(
             "Apakah kamu yakin ingin menghapus jadwal ini?",
             () => {
-                const updated = schedules.filter(row => row.id !== id);
+                const updated = schedules.filter(
+                    row => String(row.id) !== String(id)
+                );
 
                 if (!saveData(STORAGE.schedules, updated)) return;
 
@@ -595,27 +868,31 @@
     // =================================================
 
     function getStatus(item) {
-        const date = item.nextDate || "";
+        const currentDate = today();
+        const nextDate = item.nextDate || "";
 
-        if (!date) return "scheduled";
-        if (date < today()) return "overdue";
-        if (date === today()) return "today";
+        if (!nextDate) return "scheduled";
 
-        const diff = Math.ceil(
-            (
-                new Date(date + "T00:00:00") -
-                new Date(today() + "T00:00:00")
-            ) / 86400000
-        );
+        // Tanggal maintenance berikutnya sudah tiba.
+        if (nextDate <= currentDate) {
+            return "maintenance";
+        }
 
-        return diff <= 7 ? "soon" : "scheduled";
+        // Maintenance sebelumnya sudah diselesaikan.
+        if (
+            item.lastCompletedAt ||
+            item.lastCompletedDate
+        ) {
+            return "completed";
+        }
+
+        return "scheduled";
     }
 
     function getStatusLabel(status) {
         return {
-            overdue: "Terlambat",
-            today: "Hari Ini",
-            soon: "Segera",
+            completed: "Selesai",
+            maintenance: "Perlu Maintenance",
             scheduled: "Terjadwal"
         }[status] || "Terjadwal";
     }
@@ -628,8 +905,8 @@
         const body = $("#scheduleTableBody");
         if (!body) return;
 
-        const filtered = schedules.filter(item =>
-            item.lab === activeLab
+        const filtered = schedules.filter(
+            item => item.lab === activeLab
         );
 
         body.innerHTML = filtered.length
@@ -639,12 +916,27 @@
                 return `
                     <tr>
                         <td>${index + 1}</td>
-                        <td><strong>${escapeHTML(item.computerCode)}</strong></td>
-                        <td>${escapeHTML(item.computerName)}</td>
-                        <td>${escapeHTML(item.lab)}</td>
-                        <td>${escapeHTML(item.type)}</td>
-                        <td>${escapeHTML(getFrequencyLabel(item))}</td>
+
+                        <td>
+                            <strong>
+                                ${escapeHTML(item.computerCode || "-")}
+                            </strong>
+                        </td>
+
+                        <td>
+                            ${escapeHTML(item.computerName || "-")}
+                        </td>
+
+                        <td>${escapeHTML(item.lab || "-")}</td>
+
+                        <td>${escapeHTML(item.type || "-")}</td>
+
+                        <td>
+                            ${escapeHTML(getFrequencyLabel(item))}
+                        </td>
+
                         <td>${escapeHTML(formatDate(item.lastDate))}</td>
+
                         <td>${escapeHTML(formatDate(item.nextDate))}</td>
 
                         <td>
@@ -655,19 +947,22 @@
 
                         <td>
                             <div class="schedule-actions">
-                                <button type="button"
+                                <button
+                                    type="button"
                                     data-action="complete"
                                     data-id="${escapeHTML(item.id)}">
                                     Selesaikan
                                 </button>
 
-                                <button type="button"
+                                <button
+                                    type="button"
                                     data-action="edit"
                                     data-id="${escapeHTML(item.id)}">
                                     Edit
                                 </button>
 
-                                <button type="button"
+                                <button
+                                    type="button"
                                     data-action="delete"
                                     data-id="${escapeHTML(item.id)}">
                                     Hapus
@@ -680,29 +975,36 @@
             : `
                 <tr>
                     <td colspan="10" class="schedule-empty">
-                        Belum ada jadwal maintenance aktif di
-                        ${escapeHTML(activeLab)}.
+                        Belum ada jadwal maintenance aktif
+                        di ${escapeHTML(activeLab)}.
                     </td>
                 </tr>
             `;
 
+        // Perhitungan ringkasan sesuai status sebenarnya.
         const count = key =>
-            filtered.filter(item => getStatus(item) === key).length;
+            filtered.filter(
+                item => getStatus(item) === key
+            ).length;
 
         if ($("#scheduleTotal")) {
-            $("#scheduleTotal").textContent = filtered.length;
+            $("#scheduleTotal").textContent =
+                filtered.length;
         }
 
         if ($("#scheduleSoon")) {
-            $("#scheduleSoon").textContent = count("soon");
+            $("#scheduleSoon").textContent =
+                count("scheduled");
         }
 
         if ($("#scheduleToday")) {
-            $("#scheduleToday").textContent = count("today");
+            $("#scheduleToday").textContent =
+                count("completed");
         }
 
         if ($("#scheduleOverdue")) {
-            $("#scheduleOverdue").textContent = count("overdue");
+            $("#scheduleOverdue").textContent =
+                count("maintenance");
         }
     }
 
@@ -725,7 +1027,10 @@
     ];
 
     function openChecklist(id) {
-        const item = schedules.find(row => row.id === id);
+        const item = schedules.find(
+            row => String(row.id) === String(id)
+        );
+
         if (!item) return;
 
         let modal = $("#maintenanceChecklistModal");
@@ -739,15 +1044,24 @@
 
         modal.innerHTML = `
             <div class="maintenance-modal-content">
+
                 <div class="maintenance-modal-header">
                     <div>
                         <h2>Selesaikan Maintenance</h2>
-                        <p>${escapeHTML(item.computerCode)} -
-                            ${escapeHTML(item.computerName)}</p>
-                        <small>${escapeHTML(item.lab)}</small>
+
+                        <p>
+                            ${escapeHTML(item.computerCode || "-")} -
+                            ${escapeHTML(item.computerName || "-")}
+                        </p>
+
+                        <small>
+                            ${escapeHTML(item.lab || "-")}
+                        </small>
                     </div>
 
-                    <button type="button" data-close>&times;</button>
+                    <button type="button" data-close aria-label="Tutup">
+                        &times;
+                    </button>
                 </div>
 
                 <h3>Checklist Pemeriksaan</h3>
@@ -765,8 +1079,10 @@
                     Catatan hasil maintenance
                 </label>
 
-                <textarea id="maintenanceResultNotes"
-                    placeholder="Tuliskan hasil pemeriksaan dan tindakan yang dilakukan..."></textarea>
+                <textarea
+                    id="maintenanceResultNotes"
+                    placeholder="Tuliskan hasil pemeriksaan dan tindakan yang dilakukan...">
+                </textarea>
 
                 <div class="maintenance-modal-footer">
                     <span id="maintenanceChecklistCount">
@@ -779,20 +1095,20 @@
                 </div>
 
                 <p id="maintenanceChecklistError"
-                    class="maintenance-inline-error"></p>
+                   class="maintenance-inline-error"></p>
             </div>
         `;
 
         modal.classList.add("show");
 
         const updateCount = () => {
-            const checked = $$(
+            const checkedCount = $$(
                 'input[type="checkbox"]:checked',
                 modal
             ).length;
 
             $("#maintenanceChecklistCount", modal).textContent =
-                `${checked} dari ${CHECKLIST.length} diperiksa`;
+                `${checkedCount} dari ${CHECKLIST.length} diperiksa`;
         };
 
         $$('input[type="checkbox"]', modal).forEach(input => {
@@ -806,10 +1122,23 @@
         $("[data-finish]", modal).onclick = () => {
             completeMaintenance(item.id, modal);
         };
+
+        modal.onclick = event => {
+            if (event.target === modal) {
+                modal.classList.remove("show");
+            }
+        };
     }
 
+    // =================================================
+    // MENYELESAIKAN MAINTENANCE
+    // =================================================
+
     function completeMaintenance(id, modal) {
-        const item = schedules.find(row => row.id === id);
+        const item = schedules.find(
+            row => String(row.id) === String(id)
+        );
+
         if (!item) return;
 
         const checked = $$(
@@ -817,12 +1146,82 @@
             modal
         );
 
+        const errorElement =
+            $("#maintenanceChecklistError", modal);
+
         if (!checked.length) {
-            $("#maintenanceChecklistError", modal).textContent =
-                "Centang minimal satu checklist pemeriksaan.";
+            if (errorElement) {
+                errorElement.textContent =
+                    "Centang minimal satu checklist pemeriksaan.";
+            }
             return;
         }
 
+        const computerData = getComputers();
+
+        const computerIndex = computerData.findIndex(
+            pc => String(pc.id) === String(item.computerId)
+        );
+
+        if (computerIndex === -1) {
+            showMessage(
+                "Data komputer tidak ditemukan.",
+                "error"
+            );
+            return;
+        }
+
+        const damageReports = readData(STORAGE.damages);
+
+        const hasActiveDamage = damageReports.some(report =>
+            String(report.computerId) === String(item.computerId) &&
+            String(report.status || "").trim().toLowerCase() !== "selesai"
+        );
+
+        const completionDate = today();
+        const completedAt = new Date().toISOString();
+
+        const updatedComputers = [...computerData];
+
+        updatedComputers[computerIndex] = {
+            ...updatedComputers[computerIndex],
+
+            lastMaintenanceDate: completionDate,
+
+            condition: hasActiveDamage
+                ? updatedComputers[computerIndex].condition
+                : "Baik",
+
+            maintenanceFrequency: item.frequency || "weekly",
+
+            maintenanceIntervalDays:
+                Number(item.interval || 7)
+        };
+
+        // Perbarui jadwal dan tandai selesai.
+        const updatedSchedules = schedules.map(schedule => {
+            if (String(schedule.id) !== String(id)) {
+                return schedule;
+            }
+
+            return {
+                ...schedule,
+
+                lastDate: completionDate,
+
+                nextDate: addDays(
+                    completionDate,
+                    Number(schedule.interval || 7)
+                ),
+
+                lastCompletedAt: completedAt,
+                lastCompletedDate: completionDate,
+
+                updatedAt: completedAt
+            };
+        });
+
+        // Buat catatan riwayat perawatan.
         const record = {
             id: makeId(),
             scheduleId: item.id,
@@ -831,42 +1230,82 @@
             computerName: item.computerName,
             lab: item.lab,
             type: item.type,
-            date: today(),
-            completedAt: new Date().toISOString(),
-            checklist: checked.map(input =>
-                CHECKLIST[Number(input.value)]
-            ),
+            date: completionDate,
+            completedAt,
+            status: "Selesai",
+
+            checklist: checked
+                .map(input => CHECKLIST[Number(input.value)])
+                .filter(Boolean),
+
             totalChecklist: checked.length,
-            notes: $("#maintenanceResultNotes", modal)?.value || ""
+
+            notes:
+                $("#maintenanceResultNotes", modal)?.value || ""
         };
 
         const updatedHistory = [...history, record];
-        const updatedSchedules = schedules.filter(row => row.id !== id);
 
-        // Simpan riwayat terlebih dahulu.
-        if (!saveData(STORAGE.history, updatedHistory)) return;
+        // Simpan ketiga data dalam satu proses.
+        const saved = saveMultipleData([
+            {
+                key: STORAGE.history,
+                data: updatedHistory
+            },
+            {
+                key: STORAGE.schedules,
+                data: updatedSchedules
+            },
+            {
+                key: STORAGE.computers,
+                data: updatedComputers
+            }
+        ]);
 
-        // Hapus jadwal aktif setelah riwayat berhasil disimpan.
-        if (!saveData(STORAGE.schedules, updatedSchedules)) {
-            saveData(STORAGE.history, history);
-            return;
-        }
+        if (!saved) return;
 
         history = updatedHistory;
         schedules = updatedSchedules;
 
+        if (
+            typeof computers !== "undefined" &&
+            Array.isArray(computers)
+        ) {
+            computers.splice(
+                0,
+                computers.length,
+                ...updatedComputers
+            );
+        }
+
+        window.dispatchEvent(
+            new CustomEvent("pc-maintenance:computers-updated", {
+                detail: {
+                    computerId: item.computerId,
+                    lab: item.lab
+                }
+            })
+        );
+
+        if (typeof renderComputers === "function") {
+            renderComputers();
+        }
+
         modal.classList.remove("show");
 
+        resetForm();
         renderSchedules();
         renderHistory();
 
         showMessage(
-            "Maintenance selesai. Riwayat tersimpan dan jadwal aktif telah dihapus."
+            hasActiveDamage
+                ? "Maintenance selesai dan riwayat tersimpan. Laporan kerusakan masih aktif."
+                : "Maintenance selesai! Status jadwal berubah menjadi Selesai dan jadwal berikutnya dibuat otomatis."
         );
     }
 
     // =================================================
-    // HALAMAN RIWAYAT PERAWATAN
+    // RIWAYAT PERAWATAN
     // =================================================
 
     function ensureHistoryContainer() {
@@ -884,6 +1323,56 @@
         return container;
     }
 
+    // =================================================
+    // HAPUS RIWAYAT INDIVIDUAL
+    // =================================================
+
+    function deleteHistory(id) {
+        const item = history.find(
+            row => String(row.id) === String(id)
+        );
+
+        if (!item) {
+            showMessage(
+                "Riwayat perawatan tidak ditemukan.",
+                "error"
+            );
+            return;
+        }
+
+        const computerCode =
+            item.computerCode || "komputer ini";
+
+        confirmAction(
+            `Apakah kamu yakin ingin menghapus riwayat perawatan ${computerCode}? Data yang dihapus tidak dapat dikembalikan.`,
+            () => {
+                const updatedHistory = history.filter(
+                    row => String(row.id) !== String(id)
+                );
+
+                if (!saveData(
+                    STORAGE.history,
+                    updatedHistory
+                )) return;
+
+                history = updatedHistory;
+
+                const detailModal =
+                    $("#maintenanceHistoryDetail");
+
+                if (detailModal) {
+                    detailModal.classList.remove("show");
+                }
+
+                renderHistory();
+
+                showMessage(
+                    "Riwayat perawatan berhasil dihapus."
+                );
+            }
+        );
+    }
+
     function renderHistory() {
         const container = ensureHistoryContainer();
         if (!container) return;
@@ -899,17 +1388,21 @@
             <div class="maintenance-history-header">
                 <div>
                     <h2>Daftar Riwayat Perawatan</h2>
-                    <p>Catatan maintenance komputer yang telah diselesaikan.</p>
+                    <p>
+                        Catatan maintenance komputer yang telah diselesaikan.
+                    </p>
                 </div>
 
                 <div class="maintenance-history-tabs">
-                    <button type="button"
+                    <button
+                        type="button"
                         data-history-lab="Lab Komputer 1"
                         class="${historyLab === "Lab Komputer 1" ? "active" : ""}">
                         Lab 1
                     </button>
 
-                    <button type="button"
+                    <button
+                        type="button"
                         data-history-lab="Lab Komputer 2"
                         class="${historyLab === "Lab Komputer 2" ? "active" : ""}">
                         Lab 2
@@ -919,7 +1412,9 @@
 
             <div class="maintenance-history-summary">
                 <strong>${filtered.length}</strong>
-                <span>Riwayat perawatan ${escapeHTML(historyLab)}</span>
+                <span>
+                    Riwayat perawatan ${escapeHTML(historyLab)}
+                </span>
             </div>
 
             <div class="maintenance-history-table-wrap">
@@ -934,6 +1429,7 @@
                             <th>Checklist</th>
                             <th>Catatan</th>
                             <th>Detail</th>
+                            <th>Aksi</th>
                         </tr>
                     </thead>
 
@@ -942,24 +1438,52 @@
                             ? filtered.map((item, index) => `
                                 <tr>
                                     <td>${index + 1}</td>
-                                    <td>${escapeHTML(formatDate(item.date))}</td>
-                                    <td>${escapeHTML(item.computerCode)}</td>
-                                    <td>${escapeHTML(item.computerName)}</td>
-                                    <td>${escapeHTML(item.type)}</td>
-                                    <td>${Number(item.totalChecklist || 0)} item</td>
-                                    <td>${escapeHTML(item.notes || "-")}</td>
 
                                     <td>
-                                        <button type="button"
+                                        ${escapeHTML(formatDate(item.date))}
+                                    </td>
+
+                                    <td>
+                                        ${escapeHTML(item.computerCode || "-")}
+                                    </td>
+
+                                    <td>
+                                        ${escapeHTML(item.computerName || "-")}
+                                    </td>
+
+                                    <td>
+                                        ${escapeHTML(item.type || "-")}
+                                    </td>
+
+                                    <td>
+                                        ${Number(item.totalChecklist || 0)} item
+                                    </td>
+
+                                    <td>
+                                        ${escapeHTML(item.notes || "-")}
+                                    </td>
+
+                                    <td>
+                                        <button
+                                            type="button"
                                             data-history-detail="${escapeHTML(item.id)}">
                                             Lihat Detail
+                                        </button>
+                                    </td>
+
+                                    <td>
+                                        <button
+                                            type="button"
+                                            class="history-delete-btn"
+                                            data-history-delete="${escapeHTML(item.id)}">
+                                            Hapus
                                         </button>
                                     </td>
                                 </tr>
                             `).join("")
                             : `
                                 <tr>
-                                    <td colspan="8" class="schedule-empty">
+                                    <td colspan="9" class="schedule-empty">
                                         Belum ada riwayat perawatan di
                                         ${escapeHTML(historyLab)}.
                                     </td>
@@ -980,17 +1504,30 @@
 
         $$("[data-history-detail]", container).forEach(button => {
             button.addEventListener("click", () => {
-                showHistoryDetail(button.dataset.historyDetail);
+                showHistoryDetail(
+                    button.dataset.historyDetail
+                );
+            });
+        });
+
+        $$("[data-history-delete]", container).forEach(button => {
+            button.addEventListener("click", () => {
+                deleteHistory(
+                    button.dataset.historyDelete
+                );
             });
         });
     }
 
     // =================================================
-    // DETAIL RIWAYAT PERAWATAN - DESAIN BARU
+    // DETAIL RIWAYAT PERAWATAN
     // =================================================
 
     function showHistoryDetail(id) {
-        const item = history.find(row => row.id === id);
+        const item = history.find(
+            row => String(row.id) === String(id)
+        );
+
         if (!item) return;
 
         let modal = $("#maintenanceHistoryDetail");
@@ -1018,8 +1555,12 @@
                         <h2>Detail Riwayat Perawatan</h2>
 
                         <p class="history-detail-computer">
-                            <strong>${escapeHTML(item.computerCode || "-")}</strong>
+                            <strong>
+                                ${escapeHTML(item.computerCode || "-")}
+                            </strong>
+
                             <span>·</span>
+
                             ${escapeHTML(item.computerName || "Komputer")}
                         </p>
                     </div>
@@ -1039,17 +1580,23 @@
                     <div class="history-detail-info-grid">
                         <div class="history-detail-info-card">
                             <span>Laboratorium</span>
-                            <strong>${escapeHTML(item.lab || "-")}</strong>
+                            <strong>
+                                ${escapeHTML(item.lab || "-")}
+                            </strong>
                         </div>
 
                         <div class="history-detail-info-card">
                             <span>Tanggal Perawatan</span>
-                            <strong>${escapeHTML(formatDate(item.date))}</strong>
+                            <strong>
+                                ${escapeHTML(formatDate(item.date))}
+                            </strong>
                         </div>
 
                         <div class="history-detail-info-card history-detail-info-wide">
                             <span>Jenis Maintenance</span>
-                            <strong>${escapeHTML(item.type || "-")}</strong>
+                            <strong>
+                                ${escapeHTML(item.type || "-")}
+                            </strong>
                         </div>
                     </div>
                 </section>
@@ -1063,8 +1610,7 @@
                         </span>
                     </div>
 
-                    ${
-                        checklist.length
+                    ${checklist.length
                         ? `
                             <ul class="history-detail-checklist">
                                 ${checklist.map(text => `
@@ -1073,7 +1619,9 @@
                                             &#10003;
                                         </span>
 
-                                        <span>${escapeHTML(text)}</span>
+                                        <span>
+                                            ${escapeHTML(text)}
+                                        </span>
                                     </li>
                                 `).join("")}
                             </ul>
@@ -1090,7 +1638,9 @@
                     <h3>Catatan Teknisi</h3>
 
                     <div class="history-detail-notes">
-                        ${escapeHTML(item.notes || "Tidak ada catatan teknisi.")}
+                        ${escapeHTML(
+                            item.notes || "Tidak ada catatan teknisi."
+                        )}
                     </div>
                 </section>
 
@@ -1123,9 +1673,15 @@
     // =================================================
 
     function registerEvents() {
-        $("#scheduleForm")?.addEventListener("submit", handleSubmit);
+        $("#scheduleForm")?.addEventListener(
+            "submit",
+            handleSubmit
+        );
 
-        $("#scheduleCancelBtn")?.addEventListener("click", resetForm);
+        $("#scheduleCancelBtn")?.addEventListener(
+            "click",
+            resetForm
+        );
 
         $("#scheduleComputer")?.addEventListener(
             "change",
@@ -1143,27 +1699,73 @@
             });
         });
 
-        $("#scheduleTableBody")?.addEventListener("click", event => {
-            const button = event.target.closest("[data-action]");
-            if (!button) return;
+        $("#scheduleTableBody")?.addEventListener(
+            "click",
+            event => {
+                const button =
+                    event.target.closest("[data-action]");
 
-            const id = button.dataset.id;
+                if (!button) return;
 
-            if (button.dataset.action === "complete") {
-                openChecklist(id);
+                const id = button.dataset.id;
+
+                if (button.dataset.action === "complete") {
+                    openChecklist(id);
+                }
+
+                if (button.dataset.action === "edit") {
+                    editSchedule(id);
+                }
+
+                if (button.dataset.action === "delete") {
+                    deleteSchedule(id);
+                }
+            }
+        );
+
+        $(".sidebar nav")?.addEventListener(
+            "click",
+            event => {
+                const link =
+                    event.target.closest('a[href="#riwayat"]');
+
+                if (link) {
+                    history = readData(STORAGE.history);
+                    renderHistory();
+                }
+            }
+        );
+
+        window.addEventListener(
+            "pc-maintenance:computers-updated",
+            () => {
+                renderComputerOptions();
+
+                // Perbarui data inventaris ke jadwal.
+                schedules = readData(STORAGE.schedules);
+                synchronizeSchedulesWithComputers();
+                renderSchedules();
+            }
+        );
+
+        window.addEventListener("storage", event => {
+            if (event.key === STORAGE.history) {
+                history = readData(STORAGE.history);
+                renderHistory();
             }
 
-            if (button.dataset.action === "edit") {
-                editSchedule(id);
+            if (event.key === STORAGE.schedules) {
+                schedules = readData(STORAGE.schedules);
+                renderSchedules();
             }
 
-            if (button.dataset.action === "delete") {
-                deleteSchedule(id);
-            }
-        });
+            if (event.key === STORAGE.computers) {
+                schedules = readData(STORAGE.schedules);
+                renderComputerOptions();
 
-        $$('[data-page="riwayat"], a[href="#riwayat"]').forEach(link => {
-            link.addEventListener("click", renderHistory);
+                synchronizeSchedulesWithComputers();
+                renderSchedules();
+            }
         });
     }
 
@@ -1178,9 +1780,6 @@
         style.id = "maintenanceDynamicStyles";
 
         style.textContent = `
-
-            /* PANEL KONDISI KOMPUTER */
-
             .computer-condition-panel {
                 margin-top: 14px;
                 padding: 16px;
@@ -1260,8 +1859,6 @@
                 line-height: 1.5;
             }
 
-            /* NOTIFIKASI JADWAL */
-
             .maintenance-toast {
                 position: fixed;
                 right: 20px;
@@ -1283,12 +1880,14 @@
                 background: #b91c1c;
             }
 
+            .maintenance-toast.warning {
+                background: #b45309;
+            }
+
             .maintenance-toast.show {
                 opacity: 1;
                 transform: translateY(0);
             }
-
-            /* MODAL UMUM */
 
             .maintenance-modal,
             .maintenance-confirm {
@@ -1335,8 +1934,6 @@
                 font-size: 22px;
                 cursor: pointer;
             }
-
-            /* CHECKLIST PENGERJAAN */
 
             .maintenance-checklist {
                 display: grid;
@@ -1394,8 +1991,6 @@
                 font-size: 13px;
             }
 
-            /* KONFIRMASI HAPUS JADWAL */
-
             .maintenance-confirm-box {
                 width: min(420px, 100%);
             }
@@ -1411,8 +2006,6 @@
                 background: #e2e8f0;
                 color: #334155;
             }
-
-            /* RIWAYAT PERAWATAN */
 
             .maintenance-history-header {
                 display: flex;
@@ -1463,7 +2056,7 @@
 
             .maintenance-history-table {
                 width: 100%;
-                min-width: 850px;
+                min-width: 950px;
                 border-collapse: collapse;
             }
 
@@ -1477,6 +2070,25 @@
 
             .maintenance-history-table th {
                 background: #f8fafc;
+            }
+
+            .maintenance-history-table .history-delete-btn {
+                background: #fee2e2 !important;
+                color: #b91c1c !important;
+                border: 1px solid #fecaca !important;
+                border-radius: 7px !important;
+                padding: 9px 13px !important;
+                font-size: 12px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: .2s;
+                white-space: nowrap;
+            }
+
+            .maintenance-history-table .history-delete-btn:hover {
+                background: #b91c1c !important;
+                color: #ffffff !important;
+                border-color: #b91c1c !important;
             }
 
             .schedule-empty {
@@ -1495,10 +2107,6 @@
                 cursor: pointer;
             }
 
-            /* =========================================
-               DETAIL RIWAYAT PERAWATAN - DESAIN BARU
-            ========================================= */
-
             #maintenanceHistoryDetail {
                 z-index: 100000;
                 padding: 20px;
@@ -1512,7 +2120,7 @@
                 overflow-y: auto;
                 padding: 0;
                 border-radius: 16px;
-                background: #ffffff;
+                background: #fff;
                 color: #1e293b;
                 box-shadow: 0 24px 70px rgba(15, 23, 42, .25);
             }
@@ -1569,7 +2177,7 @@
                 justify-content: center;
                 border: 1px solid #e2e8f0;
                 border-radius: 9px;
-                background: #ffffff;
+                background: #fff;
                 color: #64748b;
                 font-size: 23px;
                 cursor: pointer;
@@ -1664,7 +2272,7 @@
                 padding: 11px 12px;
                 border: 1px solid #e2e8f0;
                 border-radius: 9px;
-                background: #ffffff;
+                background: #fff;
                 color: #334155;
                 font-size: 13px;
                 line-height: 1.55;
@@ -1711,7 +2319,7 @@
                 display: flex;
                 justify-content: flex-end;
                 padding: 17px 28px;
-                background: #ffffff;
+                background: #fff;
                 border-radius: 0 0 16px 16px;
             }
 
@@ -1721,7 +2329,7 @@
                 border: none;
                 border-radius: 8px;
                 background: #2563eb;
-                color: #ffffff;
+                color: #fff;
                 font-size: 13px;
                 font-weight: 600;
                 cursor: pointer;
@@ -1731,8 +2339,6 @@
             .history-detail-footer button:hover {
                 background: #1d4ed8;
             }
-
-            /* RESPONSIVE */
 
             @media (max-width: 600px) {
                 .maintenance-modal-content {
@@ -1793,6 +2399,9 @@
         schedules = readData(STORAGE.schedules);
         history = readData(STORAGE.history);
 
+        // Sinkronisasi inventaris sebelum tabel ditampilkan.
+        synchronizeSchedulesWithComputers();
+
         addStyles();
         registerEvents();
         updateCustomInterval();
@@ -1802,7 +2411,11 @@
     }
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", init);
+        document.addEventListener(
+            "DOMContentLoaded",
+            init,
+            { once: true }
+        );
     } else {
         init();
     }
