@@ -1,0 +1,530 @@
+
+/* ==========================================================
+   PC MAINTENANCE SYSTEM
+   AUTHENTICATION STYLE
+   LOGIN, REGISTER & ADMIN APPROVAL
+   Tidak mengubah desain dashboard utama
+   ========================================================== */
+
+/* ==========================================================
+   1. OVERLAY AUTENTIKASI
+   ========================================================== */
+
+#pcms-auth-root {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+    background:
+        radial-gradient(
+            circle at top right,
+            rgba(37, 99, 235, .15),
+            transparent 35%
+        ),
+        linear-gradient(135deg, #eff6ff, #f8fafc);
+    font-family: inherit;
+}
+
+body.pcms-auth-locked {
+    overflow: hidden;
+}
+
+body.pcms-auth-locked > *:not(#pcms-auth-root) {
+    visibility: hidden !important;
+}
+
+/* ==========================================================
+   2. KARTU AUTENTIKASI
+   ========================================================== */
+
+.pcms-auth-card {
+    width: 100%;
+    max-width: 420px;
+    box-sizing: border-box;
+    padding: 36px;
+    margin: auto;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    box-shadow: 0 20px 55px rgba(15, 23, 42, .12);
+}
+
+/* ==========================================================
+   3. BRAND
+   ========================================================== */
+
+.pcms-auth-brand {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.pcms-auth-logo {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    border-radius: 18px;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, .25);
+}
+
+.pcms-auth-brand h1 {
+    margin: 0 0 8px;
+    color: #172554;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.pcms-auth-brand p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ==========================================================
+   4. FORM LOGIN DAN REGISTRASI
+   ========================================================== */
+
+.pcms-auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.pcms-auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pcms-auth-field label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.pcms-auth-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    outline: none;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 14px;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.pcms-auth-field input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+}
+
+.pcms-auth-field input:disabled {
+    background: #f1f5f9;
+    cursor: not-allowed;
+}
+
+/* ==========================================================
+   5. TOMBOL UTAMA
+   ========================================================== */
+
+.pcms-auth-submit {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    margin-top: 5px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity .2s, transform .2s;
+}
+
+.pcms-auth-submit:hover {
+    opacity: .93;
+    transform: translateY(-1px);
+}
+
+.pcms-auth-submit:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ==========================================================
+   6. TOMBOL PINDAH LOGIN / REGISTRASI
+   ========================================================== */
+
+.pcms-auth-switch {
+    width: 100%;
+    padding: 9px 5px;
+    border: none;
+    background: transparent;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color .2s;
+}
+
+.pcms-auth-switch:hover {
+    color: #1e40af;
+    text-decoration: underline;
+}
+
+/* ==========================================================
+   7. PESAN AUTENTIKASI
+   ========================================================== */
+
+.pcms-auth-message {
+    display: none;
+    padding: 11px 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.pcms-auth-message.error {
+    display: block;
+    color: #991b1b;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+}
+
+.pcms-auth-message.success {
+    display: block;
+    color: #166534;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+}
+
+/* ==========================================================
+   8. LOADING
+   ========================================================== */
+
+.pcms-auth-loading {
+    padding: 15px 0;
+    color: #475569;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* ==========================================================
+   9. FOOTER
+   ========================================================== */
+
+.pcms-auth-footer {
+    margin-top: 25px;
+    color: #94a3b8;
+    text-align: center;
+    font-size: 11px;
+}
+
+/* ==========================================================
+   10. PANEL PENGGUNA SIDEBAR
+   ========================================================== */
+
+.pcms-user-panel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 15px 12px;
+    padding: 12px;
+    border: 1px solid rgba(148, 163, 184, .2);
+    border-radius: 10px;
+    color: inherit;
+}
+
+.pcms-user-avatar {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.pcms-user-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.pcms-user-name {
+    overflow: hidden;
+    color: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pcms-user-role {
+    margin-top: 3px;
+    color: #94a3b8;
+    font-size: 11px;
+    text-transform: capitalize;
+}
+
+/* ==========================================================
+   11. TOMBOL LOGOUT
+   ========================================================== */
+
+.pcms-logout-button {
+    width: calc(100% - 24px);
+    margin: 0 12px 15px;
+    padding: 10px 12px;
+    border: 1px solid rgba(148, 163, 184, .3);
+    border-radius: 9px;
+    background: transparent;
+    color: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+}
+
+.pcms-logout-button:hover {
+    background: rgba(148, 163, 184, .12);
+}
+
+.pcms-logout-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+/* ==========================================================
+   12. TOMBOL ADMIN
+   ========================================================== */
+
+.pcms-admin-approval-button {
+    display: block;
+    width: calc(100% - 24px);
+    margin: 0 12px 10px;
+    padding: 11px 12px;
+    border: 1px solid rgba(37, 99, 235, .25);
+    border-radius: 9px;
+    background: rgba(37, 99, 235, .08);
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+}
+
+.pcms-admin-approval-button:hover {
+    background: rgba(37, 99, 235, .15);
+    border-color: #2563eb;
+}
+
+/* ==========================================================
+   13. PANEL PERSETUJUAN ADMIN
+   ========================================================== */
+
+.pcms-admin-approval-panel {
+    margin: 0 12px 15px;
+    padding: 12px;
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1e293b;
+    box-shadow: 0 5px 15px rgba(15, 23, 42, .08);
+}
+
+.pcms-admin-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #172554;
+    font-size: 13px;
+}
+
+.pcms-admin-close {
+    width: 27px;
+    height: 27px;
+    border: none;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.pcms-admin-close:hover {
+    background: #e2e8f0;
+}
+
+.pcms-admin-panel-content {
+    padding-top: 12px;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ==========================================================
+   14. DATA PENDAFTAR
+   ========================================================== */
+
+.pcms-pending-user {
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #f8fafc;
+}
+
+.pcms-pending-user:last-child {
+    margin-bottom: 0;
+}
+
+.pcms-pending-user-name {
+    margin-bottom: 3px;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.pcms-pending-user-email {
+    margin-bottom: 12px;
+    color: #64748b;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.pcms-pending-user label {
+    display: block;
+    margin-bottom: 6px;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.pcms-pending-role {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 12px;
+    outline: none;
+}
+
+.pcms-pending-role:focus {
+    border-color: #2563eb;
+}
+
+/* ==========================================================
+   15. TOMBOL PERSETUJUAN
+   ========================================================== */
+
+.pcms-pending-actions {
+    display: flex;
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.pcms-pending-actions button {
+    flex: 1;
+    padding: 9px 5px;
+    border: none;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity .2s;
+}
+
+.pcms-pending-actions button:hover {
+    opacity: .85;
+}
+
+.pcms-pending-actions button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.pcms-approve-button {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.pcms-reject-button {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* ==========================================================
+   16. PESAN PANEL ADMIN
+   ========================================================== */
+
+.pcms-admin-empty {
+    padding: 15px 5px;
+    color: #64748b;
+    text-align: center;
+    font-size: 12px;
+}
+
+.pcms-admin-error {
+    padding: 10px;
+    border-radius: 7px;
+    background: #fef2f2;
+    color: #991b1b;
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================================
+   17. RESPONSIVE
+   ========================================================== */
+
+@media (max-width: 480px) {
+    #pcms-auth-root {
+        padding: 12px;
+    }
+
+    .pcms-auth-card {
+        padding: 27px 22px;
+        border-radius: 16px;
+    }
+
+    .pcms-auth-brand {
+        margin-bottom: 24px;
+    }
+
+    .pcms-auth-brand h1 {
+        font-size: 21px;
+    }
+
+    .pcms-admin-approval-panel {
+        max-height: 320px;
+    }
+}
